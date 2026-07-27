@@ -18,7 +18,6 @@
   ],
   "scripts": {
     "build": "bun build --compile --minify --outfile dist/sat src/cli/index.ts",
-    "start": "bun run src/cli/index.ts",
     "nix:deps": "bun2nix -o nix/bun.nix",
     "update-bank": "bun run scripts/update-question-bank.ts",
     "test": "bun test",

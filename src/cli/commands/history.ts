@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { loadAttempts } from "@/database/progress-repository.ts";
 import { history } from "@/progress/history.ts";
-import { Report } from "@/cli/components/report.tsx";
 import { formatHistory } from "@/cli/reports/history.ts";
 import { outputMode, reportColor, reportOptions } from "@/cli/report-options.ts";
 
@@ -14,7 +13,9 @@ export const options = reportOptions.extend({
 });
 type Options = z.infer<typeof options>;
 
-export default function HistoryCommand({ options }: { options: Options }) {
-  const output = formatHistory(history(loadAttempts().values(), options), { mode: outputMode(options), color: reportColor(options) });
-  return <Report raw={options.json}>{output}</Report>;
+export function showHistory(options: Options): string {
+  return formatHistory(history(loadAttempts().values(), options), {
+    mode: outputMode(options),
+    color: reportColor(options),
+  });
 }
