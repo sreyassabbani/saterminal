@@ -1,6 +1,9 @@
 { bun2nix, lib }:
-bun2nix.writeBunApplication {
+bun2nix.mkDerivation {
   packageJson = ../package.json;
+  pname = "sat";
+  module = "src/cli/index.ts";
+
   src = lib.fileset.toSource {
     root = ../.;
     fileset = lib.fileset.unions [
@@ -12,20 +15,13 @@ bun2nix.writeBunApplication {
     ];
   };
 
-  dontUseBunBuild = true;
   dontUseBunCheck = true;
-
-  startScript = ''
-    bun run src/cli/index.ts "$@"
-  '';
+  extraBunBuildFlags = [ "--format=esm" ];
+  removeBunBuildFlags = [ "--sourcemap" ];
 
   bunDeps = bun2nix.fetchBunDeps {
     bunNix = ./bun.nix;
   };
-
-  postInstall = ''
-    mv "$out/bin/saterminal" "$out/bin/sat"
-  '';
 
   meta.mainProgram = "sat";
 }
