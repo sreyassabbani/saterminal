@@ -98,6 +98,7 @@ for {set index 0} {$index < 5} {incr index} {
 send -- "\r"
 expect {
   -exact "saterminal :: practice" {}
+  -exact "Question" {}
   timeout {
     puts stderr "timed out waiting for practice screen from $executable"
     exit 72
