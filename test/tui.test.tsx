@@ -1,0 +1,68 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import { createTestRenderer, type TestRenderer } from "@opentui/core/testing";
+import { createRoot } from "@opentui/react";
+import { act, useState } from "react";
+import { Screen } from "@/tui/components/chrome.tsx";
+import { Box, Text } from "@/tui/components/primitives.tsx";
+import { useInput } from "@/tui/hooks/use-input.ts";
+
+const renderers: TestRenderer[] = [];
+
+// @ts-expect-error React uses this global to enforce test updates through act().
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+afterEach(() => {
+  act(() => {
+    while (renderers.length) renderers.pop()!.destroy();
+  });
+});
+
+describe("tui", () => {
+  test("renders the shared screen chrome and nested text", async () => {
+    const setup = await createTestRenderer({ width: 60, height: 10 });
+    renderers.push(setup.renderer);
+
+    act(() => {
+      createRoot(setup.renderer).render(
+        <Screen title="test" detail="offline" footer="enter select" globalNavigation={false}>
+          <Text><Text bold color="cyan">7</Text> questions</Text>
+          <Box><Text>left</Text><Text>right</Text></Box>
+        </Screen>,
+      );
+    });
+    await act(() => setup.renderOnce());
+
+    const frame = setup.captureCharFrame();
+    expect(frame).toContain("saterminal :: test");
+    expect(frame).toContain("offline");
+    expect(frame).toContain("7 questions");
+    expect(frame).toContain("leftright");
+    expect(frame).toContain("enter select");
+  });
+
+  test("maps OpenTUI keyboard events to screen input", async () => {
+    const setup = await createTestRenderer({ width: 30, height: 4 });
+    renderers.push(setup.renderer);
+
+    act(() => createRoot(setup.renderer).render(<InputFixture />));
+    await act(() => setup.renderOnce());
+    act(() => setup.mockInput.pressArrow("down"));
+    await act(() => setup.renderOnce());
+    act(() => setup.mockInput.pressEnter());
+    await act(() => setup.renderOnce());
+
+    const frame = setup.captureCharFrame();
+    expect(frame).toContain("selected 1");
+    expect(frame).toContain("submitted");
+  });
+});
+
+function InputFixture() {
+  const [selected, setSelected] = useState(0);
+  const [submitted, setSubmitted] = useState(false);
+  useInput((_input, key) => {
+    if (key.downArrow) setSelected((value) => value + 1);
+    if (key.return) setSubmitted(true);
+  });
+  return <Text>selected {selected} {submitted ? "submitted" : "waiting"}</Text>;
+}

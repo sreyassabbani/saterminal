@@ -1,8 +1,8 @@
-import { Box, Text } from "ink";
 import { activity } from "@/progress/activity.ts";
 import type { Attempt, AttemptEvent } from "@/progress/attempt.ts";
 import { progressStatistics } from "@/progress/statistics.ts";
 import { Screen } from "@/tui/components/chrome.tsx";
+import { Box, Text } from "@/tui/components/primitives.tsx";
 
 export function SummaryScreen({ attempts, events }: { attempts: Iterable<Attempt>; events: readonly AttemptEvent[] }) {
   const stats = progressStatistics(attempts);

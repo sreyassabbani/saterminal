@@ -1,5 +1,6 @@
-import { Text, useInput } from "ink";
 import { Screen } from "@/tui/components/chrome.tsx";
+import { Text } from "@/tui/components/primitives.tsx";
+import { useInput } from "@/tui/hooks/use-input.ts";
 
 export function SetupScreen({ location, onAccept, onDecline }: { location: string; onAccept: () => void; onDecline: () => void }) {
   useInput((input, key) => {

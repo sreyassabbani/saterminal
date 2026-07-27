@@ -1,10 +1,11 @@
-import { Box, Text, useInput } from "ink";
 import { useState } from "react";
 import type { Focus } from "@/questions/focus.ts";
 import { selectedDomains, toggleDifficulty, toggleDomain, toggleSkill } from "@/questions/focus.ts";
 import type { Difficulty, DomainCode, SkillCode } from "@/questions/question.ts";
 import { difficulties, difficultyLabels, domains, domainLabels, skillLabels, skillsByDomain } from "@/questions/taxonomy.ts";
 import { HorizontalRule, Screen } from "@/tui/components/chrome.tsx";
+import { Box, Text } from "@/tui/components/primitives.tsx";
+import { useInput } from "@/tui/hooks/use-input.ts";
 import { useTerminalSize } from "@/tui/hooks/use-terminal-size.ts";
 
 type FocusPosition = {

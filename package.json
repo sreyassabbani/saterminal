@@ -24,10 +24,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@inkjs/ui": "2.0.0",
+    "@opentui/core": "0.4.5",
+    "@opentui/react": "0.4.5",
     "commander": "14.0.1",
     "he": "^1.2.0",
-    "ink": "6.8.0",
     "node-html-parser": "^9.0.0",
     "react": "19.2.0",
     "wrap-ansi": "^9.0.2",

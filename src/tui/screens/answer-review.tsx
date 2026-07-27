@@ -1,4 +1,3 @@
-import { Box, Text, useInput } from "ink";
 import { useState } from "react";
 import type { ResultDetail } from "@/preferences/index.ts";
 import type { Attempt, Outcome } from "@/progress/attempt.ts";
@@ -9,6 +8,8 @@ import { htmlToText } from "@/text/html.ts";
 import { wrapText } from "@/text/wrap.ts";
 import { PaneTitle, Screen } from "@/tui/components/chrome.tsx";
 import { answerChoiceLayout, clampedScroll, QuestionContent, type ChoiceLine } from "@/tui/components/question-content.tsx";
+import { Box, Text } from "@/tui/components/primitives.tsx";
+import { useInput } from "@/tui/hooks/use-input.ts";
 import { useTerminalSize } from "@/tui/hooks/use-terminal-size.ts";
 
 type ReviewPane = "question" | "review";

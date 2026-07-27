@@ -1,7 +1,8 @@
-import { Box, Text, useInput } from "ink";
 import { useState } from "react";
 import { resultDetailLevels, type Preferences, type ResultDetail } from "@/preferences/index.ts";
 import { Screen } from "@/tui/components/chrome.tsx";
+import { Box, Text } from "@/tui/components/primitives.tsx";
+import { useInput } from "@/tui/hooks/use-input.ts";
 
 type PreferenceRow = "resultDetail" | "minimumDays" | "minimumAnswersAfter";
 

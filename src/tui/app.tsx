@@ -1,6 +1,5 @@
-import { Spinner } from "@inkjs/ui";
-import { Box, Text, useApp, useInput, useStdout } from "ink";
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useRenderer } from "@opentui/react";
+import { useCallback, useEffect, useState } from "react";
 import { loadFocus, saveFocus } from "@/database/focus-repository.ts";
 import { dataDirectoryExists } from "@/database/index.ts";
 import { loadAttemptEvents, loadAttempts } from "@/database/progress-repository.ts";
@@ -24,6 +23,8 @@ import type { Focus } from "@/questions/focus.ts";
 import { defaultFocus } from "@/questions/focus.ts";
 import { findQuestion, loadQuestionBank } from "@/questions/local-bank.ts";
 import type { Question } from "@/questions/question.ts";
+import { Box, Text } from "@/tui/components/primitives.tsx";
+import { useInput } from "@/tui/hooks/use-input.ts";
 import { useTerminalSize } from "@/tui/hooks/use-terminal-size.ts";
 import { DetailScreen } from "@/tui/screens/detail.tsx";
 import { FocusScreen } from "@/tui/screens/focus.tsx";
@@ -49,6 +50,8 @@ type SessionEntry = (records: StudyRecords) => {
   emptyNotice?: string;
 };
 
+const loadingFrames = ["◐", "◓", "◑", "◒"];
+
 const openStudyHome: SessionEntry = () => ({
   queue: unansweredQuestions(),
   destination: "home",
@@ -69,10 +72,9 @@ export function ReviewSession() {
 }
 
 function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
-  const { exit } = useApp();
-  const { stdout } = useStdout();
+  const renderer = useRenderer();
+  const exit = useCallback(() => renderer.destroy(), [renderer]);
   const terminal = useTerminalSize();
-  const [terminalReady, setTerminalReady] = useState(!stdout.isTTY);
   const [view, setView] = useState<View>("loading");
   const [focus, setFocus] = useState<Focus>(defaultFocus);
   const [attempts, setAttempts] = useState<Map<string, Attempt>>(() => new Map());
@@ -158,13 +160,6 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
       .then((exists) => { if (exists) void initialize(); else setView("setup"); })
       .catch((cause) => { setError(message(cause)); setView("error"); });
   }, [initialize]);
-
-  useLayoutEffect(() => {
-    if (!stdout.isTTY) return;
-    stdout.write("\x1b[?1049h\x1b[?25l");
-    setTerminalReady(true);
-    return () => { stdout.write("\x1b[?25h\x1b[?1049l"); };
-  }, [stdout]);
 
   useInput((input) => {
     if (input === "q") exit();
@@ -309,11 +304,19 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
       </Box>
     );
   } else {
-    content = <Spinner label="Loading local SAT data" />;
+    content = <Loading />;
   }
 
-  if (!terminalReady) return null;
   return <Box width={terminal.width} height={terminal.height}>{content}</Box>;
+}
+
+function Loading() {
+  const [frame, setFrame] = useState(0);
+  useEffect(() => {
+    const interval = setInterval(() => setFrame((current) => current + 1), 120);
+    return () => clearInterval(interval);
+  }, []);
+  return <Text color="cyan">{loadingFrames[frame % loadingFrames.length]} Loading local SAT data</Text>;
 }
 
 function message(value: unknown): string {

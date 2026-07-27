@@ -1,8 +1,9 @@
-import { Box, Text, useInput } from "ink";
 import { useState } from "react";
 import type { Attempt } from "@/progress/attempt.ts";
 import { history } from "@/progress/history.ts";
 import { Screen } from "@/tui/components/chrome.tsx";
+import { Box, Text } from "@/tui/components/primitives.tsx";
+import { useInput } from "@/tui/hooks/use-input.ts";
 import { useTerminalSize } from "@/tui/hooks/use-terminal-size.ts";
 
 export function HistoryScreen({ attempts, notice, onOpen }: { attempts: readonly Attempt[]; notice?: string; onOpen: (attempt: Attempt) => void }) {

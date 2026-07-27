@@ -1,4 +1,4 @@
-import { Box, Text } from "ink";
+import { Box, Text } from "@/tui/components/primitives.tsx";
 import { htmlToText, parseHtmlSegments } from "@/text/html.ts";
 import type { TextSegment } from "@/text/rich-text.ts";
 import { wrapSegments, wrapText } from "@/text/wrap.ts";

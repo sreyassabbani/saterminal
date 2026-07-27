@@ -1,10 +1,11 @@
-import { Box, Text, useInput } from "ink";
 import { useState } from "react";
 import type { Preferences } from "@/preferences/index.ts";
 import type { Activity } from "@/progress/activity.ts";
 import type { ProgressStatistics } from "@/progress/statistics.ts";
 import type { Focus } from "@/questions/focus.ts";
 import { Screen } from "@/tui/components/chrome.tsx";
+import { Box, Text } from "@/tui/components/primitives.tsx";
+import { useInput } from "@/tui/hooks/use-input.ts";
 
 export type HomeDestination = "focus" | "preferences" | "stats" | "history" | "review" | "practice" | "weak";
 

@@ -1,4 +1,3 @@
-import { Box, Text, useInput } from "ink";
 import { useEffect, useState } from "react";
 import { openQuestionPage } from "@/questions/practice-sat.ts";
 import type { Question } from "@/questions/question.ts";
@@ -11,6 +10,8 @@ import {
   revealRange,
 } from "@/tui/components/question-content.tsx";
 import { PaneTitle, Screen } from "@/tui/components/chrome.tsx";
+import { Box, Text } from "@/tui/components/primitives.tsx";
+import { useInput } from "@/tui/hooks/use-input.ts";
 import { useTerminalSize } from "@/tui/hooks/use-terminal-size.ts";
 
 type PracticePane = "question" | "answers";
