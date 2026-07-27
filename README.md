@@ -108,25 +108,27 @@ Questions containing HTML tables can be opened on Practice SAT with `o`; the res
 
 ## Development
 
-Enable the development shell once with `direnv allow` or prefix individual commands with `nix develop -c`. Install dependencies before running the application from source:
+Enable the development shell once with `direnv allow` or prefix individual commands with `nix develop -c`. Install dependencies and build the current checkout:
 
 ```sh
-bun i
-bun run start
+bun install
+bun run build
+./dist/sat
 ```
 
-`bun run start` runs the TypeScript entry point directly. Pass CLI arguments with `bun run start -- --help`.
+Keep the available executables intentionally distinct:
+
+| Invocation | Meaning |
+| --- | --- |
+| `sat` | Latest installed release |
+| `./dist/sat` | Compiled snapshot of the current unreleased checkout |
+| `./result/bin/sat` | Nix-built current checkout |
+
+Avoid `bun link` for normal development: it makes `sat` resolve to the checkout and removes the useful release-versus-development distinction. Linking is only useful when specifically testing package installation or the package's `bin` entry.
 
 ### Build artifacts
 
-Use `bun run build` when you need a standalone native executable for the current machine:
-
-```sh
-bun run build
-./dist/sat --version
-```
-
-This writes a compiled, minified Bun executable to `dist/sat`. Use `dist/sat` when you want to test features on a non-tagged tip version. It bundles the application, its dependencies, and the Bun runtime.
+`bun run build` replaces `dist/sat` with a compiled, minified Bun executable for the current machine. Use it for normal testing of a non-tagged tip version. It bundles the application, OpenTUI's native renderer, its other dependencies, and the Bun runtime.
 
 Use `nix build` to build the reproducible Nix package:
 
@@ -155,9 +157,8 @@ Verifying once before publishing is enough.
 ```sh
 nix develop -c bun run typecheck
 nix develop -c bun test
-nix develop -c bun run src/cli/index.ts --help
 nix develop -c bun run build
-./dist/sat --version
+./dist/sat --help
 nix build
 ./result/bin/sat --version
 nix run . -- --version
