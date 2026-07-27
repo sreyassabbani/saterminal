@@ -17,6 +17,7 @@
     "tsconfig.json"
   ],
   "scripts": {
+    "bench:tui": "bun run scripts/benchmark-tui.ts",
     "build": "bun build --compile --minify --outfile dist/sat src/cli/index.ts",
     "nix:deps": "bun2nix -o nix/bun.nix",
     "update-bank": "bun run scripts/update-question-bank.ts",

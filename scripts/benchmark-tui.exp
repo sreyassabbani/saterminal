@@ -1,0 +1,143 @@
+#!/usr/bin/expect -f
+
+set timeout 20
+set stty_init "rows 24 columns 80"
+log_user 0
+if {[info exists env(BENCH_DEBUG)]} {
+  log_user 1
+}
+
+if {$argc != 3} {
+  puts stderr "usage: benchmark-tui.exp <executable> <home> <terminal-log>"
+  exit 64
+}
+
+set executable [lindex $argv 0]
+set home [lindex $argv 1]
+set terminalLog [lindex $argv 2]
+
+proc milliseconds {} {
+  return [expr {[clock microseconds] / 1000.0}]
+}
+
+proc rssBytes {pid} {
+  set kib [string trim [exec /bin/ps -o rss= -p $pid]]
+  return [expr {$kib * 1024}]
+}
+
+proc footprints {pid} {
+  set report [exec /usr/bin/footprint -p $pid --noCategories -f bytes]
+  if {![regexp {phys_footprint:\s+([0-9]+) B} $report _ bytes]} {
+    error "could not parse physical footprint for process $pid"
+  }
+  if {![regexp {phys_footprint_peak:\s+([0-9]+) B} $report _ peak]} {
+    error "could not parse peak physical footprint for process $pid"
+  }
+  return [list $bytes $peak]
+}
+
+proc cpuMilliseconds {pid} {
+  set elapsed [string trim [exec /bin/ps -o time= -p $pid]]
+  if {![regexp {(?:(\d+)-)?(\d+):(\d+)\.(\d+)} $elapsed _ days minutes seconds centiseconds]} {
+    error "could not parse CPU time for process $pid: $elapsed"
+  }
+  if {$days eq ""} {
+    set days 0
+  }
+  return [expr {(($days * 24 * 60 + $minutes) * 60 + $seconds) * 1000 + $centiseconds * 10}]
+}
+
+set started [milliseconds]
+log_file -a -noappend $terminalLog
+spawn -noecho /usr/bin/env \
+  HOME=$home \
+  TERM=xterm-256color \
+  COLORTERM=truecolor \
+  COLUMNS=80 \
+  LINES=24 \
+  NO_COLOR= \
+  $executable
+set appPid [exp_pid]
+
+expect {
+  -exact "saterminal :: home" {}
+  timeout {
+    puts stderr "timed out waiting for home screen from $executable"
+    exit 70
+  }
+  eof {
+    puts stderr "process exited before reaching home screen: $executable"
+    exit 71
+  }
+}
+expect -exact "\033\[?2026l"
+
+set homeReady [milliseconds]
+after 1000
+set homeRss [rssBytes $appPid]
+set homeFootprints [footprints $appPid]
+set homeFootprint [lindex $homeFootprints 0]
+set homeCpu [cpuMilliseconds $appPid]
+after 5000
+set idleRss [rssBytes $appPid]
+set idleFootprints [footprints $appPid]
+set idleFootprint [lindex $idleFootprints 0]
+set idleCpu [cpuMilliseconds $appPid]
+
+set interactionStarted [milliseconds]
+for {set index 0} {$index < 50} {incr index} {
+  send -- "j"
+  expect -exact "\033\[?2026l"
+  send -- "k"
+  expect -exact "\033\[?2026l"
+}
+for {set index 0} {$index < 5} {incr index} {
+  send -- "j"
+  expect -exact "\033\[?2026l"
+}
+send -- "\r"
+expect {
+  -exact "saterminal :: practice" {}
+  timeout {
+    puts stderr "timed out waiting for practice screen from $executable"
+    exit 72
+  }
+  eof {
+    puts stderr "process exited before reaching practice screen: $executable"
+    exit 73
+  }
+}
+set practiceReady [milliseconds]
+after 1000
+set practiceRss [rssBytes $appPid]
+set practiceFootprints [footprints $appPid]
+set practiceFootprint [lindex $practiceFootprints 0]
+set peakFootprint [lindex $practiceFootprints 1]
+set practiceCpu [cpuMilliseconds $appPid]
+
+send -- "q"
+expect {
+  eof {}
+  timeout {
+    puts stderr "process did not exit after q: $executable"
+    exit 74
+  }
+}
+log_file
+
+set terminalBytes [file size $terminalLog]
+puts [format \
+  {{"startupMs":%.3f,"interactionMs":%.3f,"idleCpuMs":%d,"interactionCpuMs":%d,"homeRssBytes":%d,"homeFootprintBytes":%d,"idleRssBytes":%d,"idleFootprintBytes":%d,"practiceRssBytes":%d,"practiceFootprintBytes":%d,"maxObservedRssBytes":%d,"peakFootprintBytes":%d,"terminalBytes":%d}} \
+  [expr {$homeReady - $started}] \
+  [expr {$practiceReady - $interactionStarted}] \
+  [expr {$idleCpu - $homeCpu}] \
+  [expr {$practiceCpu - $idleCpu}] \
+  $homeRss \
+  $homeFootprint \
+  $idleRss \
+  $idleFootprint \
+  $practiceRss \
+  $practiceFootprint \
+  [expr {max($homeRss, $idleRss, $practiceRss)}] \
+  $peakFootprint \
+  $terminalBytes]
