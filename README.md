@@ -138,7 +138,7 @@ nix build
 nix run . -- --help
 ```
 
-The Nix package does not use `dist/sat`. Instead, `result/bin/sat` is a small launcher that runs the packaged TypeScript source with the packaged Bun runtime and dependencies in the Nix store. Both build paths run the same CLI, but they produce different kinds of artifacts.
+The Nix package does not use `dist/sat`. It independently compiles `result/bin/sat` as a standalone executable and does not ship the source tree or `node_modules`.
 
 ### Maintain the question bank
 
