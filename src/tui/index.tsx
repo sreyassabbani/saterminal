@@ -6,7 +6,7 @@ export async function runTui(session: "practice" | "review"): Promise<void> {
   let resolveDestroyed = () => {};
   const destroyed = new Promise<void>((resolve) => { resolveDestroyed = resolve; });
   const renderer = await createCliRenderer({
-    exitOnCtrlC: false,
+    exitOnCtrlC: true,
     screenMode: "alternate-screen",
     onDestroy: resolveDestroyed,
   });
