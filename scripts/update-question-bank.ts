@@ -36,12 +36,13 @@ console.error(`metadata ${metas.length} questions`);
 
 let completed = 0;
 const limit = pLimit(concurrency);
-const questions = await Promise.all(metas.map((meta) => limit(async () => {
+const fetchedQuestions = await Promise.all(metas.map((meta) => limit(async () => {
   const question = normalizeQuestion(meta, await fetchDetail(meta.external_id));
   completed += 1;
   if (completed % 25 === 0 || completed === metas.length) console.error(`details ${completed}/${metas.length}`);
   return question;
 })));
+const questions = mergeQuestions(previousBank, fetchedQuestions);
 
 const bank: QuestionBank = {
   version: questionBankVersion,
@@ -137,6 +138,14 @@ async function fetchJson<T>(url: string): Promise<T> {
 function uniqueMetas(metas: SourceMeta[]): SourceMeta[] {
   const seen = new Set<string>();
   return metas.filter((meta) => !seen.has(meta.questionId) && Boolean(seen.add(meta.questionId)));
+}
+
+function mergeQuestions(previousBank: QuestionBank | undefined, fetchedQuestions: Question[]): Question[] {
+  if (!previousBank) return fetchedQuestions;
+  const fetchedById = new Map(fetchedQuestions.map((question) => [question.id, question]));
+  const retained = previousBank.questions.map((question) => fetchedById.get(question.id) ?? question);
+  const previousIds = new Set(previousBank.questions.map((question) => question.id));
+  return [...retained, ...fetchedQuestions.filter((question) => !previousIds.has(question.id))];
 }
 
 function validateBank(bank: QuestionBank) {

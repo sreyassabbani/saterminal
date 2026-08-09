@@ -45,6 +45,16 @@ describe("cli", () => {
     expect(result.stdout).toContain("Explanation");
   });
 
+  test("shows an added question by ID", async () => {
+    const result = await run("show", "c6d7dc78");
+
+    expect(result.code).toBe(0);
+    expect(result.stderr).toBe("");
+    expect(result.stdout).toContain("Question c6d7dc78");
+    expect(result.stdout).toContain("Manzoor's study most likely intended to answer");
+    expect(result.stdout).toContain("Correct answer: B");
+  });
+
   test("reports an unknown question ID", async () => {
     const result = await run("show", "not-a-question");
 
