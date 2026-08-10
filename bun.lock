@@ -4,24 +4,64 @@
   "workspaces": {
     "": {
       "name": "saterminal",
-      "dependencies": {
+      "devDependencies": {
         "@opentui/core": "0.4.5",
         "@opentui/react": "0.4.5",
-        "commander": "14.0.1",
-        "he": "^1.2.0",
-        "node-html-parser": "^9.0.0",
-        "react": "19.2.0",
-        "wrap-ansi": "^9.0.2",
-        "zod": "4",
-      },
-      "devDependencies": {
         "@types/bun": "^1.3.14",
         "@types/he": "^1.2.3",
         "@types/react": "19.2.0",
+        "commander": "14.0.1",
+        "he": "^1.2.0",
+        "node-html-parser": "^9.0.0",
         "p-limit": "^7.3.0",
+        "react": "19.2.0",
         "react-devtools-core": "7.0.1",
         "typescript": "^7.0.2",
+        "wrap-ansi": "^9.0.2",
+        "zod": "4",
       },
+      "optionalDependencies": {
+        "saterminal-darwin-arm64": "0.6.10",
+        "saterminal-darwin-x64": "0.6.10",
+        "saterminal-linux-arm64": "0.6.10",
+        "saterminal-linux-arm64-musl": "0.6.10",
+        "saterminal-linux-x64": "0.6.10",
+        "saterminal-linux-x64-musl": "0.6.10",
+        "saterminal-win32-arm64": "0.6.10",
+        "saterminal-win32-x64": "0.6.10",
+      },
+    },
+    "packages/saterminal-darwin-arm64": {
+      "name": "saterminal-darwin-arm64",
+      "version": "0.6.10",
+    },
+    "packages/saterminal-darwin-x64": {
+      "name": "saterminal-darwin-x64",
+      "version": "0.6.10",
+    },
+    "packages/saterminal-linux-arm64": {
+      "name": "saterminal-linux-arm64",
+      "version": "0.6.10",
+    },
+    "packages/saterminal-linux-arm64-musl": {
+      "name": "saterminal-linux-arm64-musl",
+      "version": "0.6.10",
+    },
+    "packages/saterminal-linux-x64": {
+      "name": "saterminal-linux-x64",
+      "version": "0.6.10",
+    },
+    "packages/saterminal-linux-x64-musl": {
+      "name": "saterminal-linux-x64-musl",
+      "version": "0.6.10",
+    },
+    "packages/saterminal-win32-arm64": {
+      "name": "saterminal-win32-arm64",
+      "version": "0.6.10",
+    },
+    "packages/saterminal-win32-x64": {
+      "name": "saterminal-win32-x64",
+      "version": "0.6.10",
     },
   },
   "packages": {
@@ -142,6 +182,22 @@
     "react-devtools-core": ["react-devtools-core@7.0.1", "", { "dependencies": { "shell-quote": "^1.6.1", "ws": "^7" } }, "sha512-C3yNvRHaizlpiASzy7b9vbnBGLrhvdhl1CbdU6EnZgxPNbai60szdLtl+VL76UNOt5bOoVTOz5rNWZxgGt+Gsw=="],
 
     "react-reconciler": ["react-reconciler@0.33.0", "", { "dependencies": { "scheduler": "^0.27.0" }, "peerDependencies": { "react": "^19.2.0" } }, "sha512-KetWRytFv1epdpJc3J4G75I4WrplZE5jOL7Yq0p34+OVOKF4Se7WrdIdVC45XsSSmUTlht2FM/fM1FZb1mfQeA=="],
+
+    "saterminal-darwin-arm64": ["saterminal-darwin-arm64@workspace:packages/saterminal-darwin-arm64"],
+
+    "saterminal-darwin-x64": ["saterminal-darwin-x64@workspace:packages/saterminal-darwin-x64"],
+
+    "saterminal-linux-arm64": ["saterminal-linux-arm64@workspace:packages/saterminal-linux-arm64"],
+
+    "saterminal-linux-arm64-musl": ["saterminal-linux-arm64-musl@workspace:packages/saterminal-linux-arm64-musl"],
+
+    "saterminal-linux-x64": ["saterminal-linux-x64@workspace:packages/saterminal-linux-x64"],
+
+    "saterminal-linux-x64-musl": ["saterminal-linux-x64-musl@workspace:packages/saterminal-linux-x64-musl"],
+
+    "saterminal-win32-arm64": ["saterminal-win32-arm64@workspace:packages/saterminal-win32-arm64"],
+
+    "saterminal-win32-x64": ["saterminal-win32-x64@workspace:packages/saterminal-win32-x64"],
 
     "scheduler": ["scheduler@0.27.0", "", {}, "sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q=="],
 

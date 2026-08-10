@@ -1,0 +1,11 @@
+{
+  "name": "saterminal-linux-arm64-musl",
+  "version": "0.6.10",
+  "license": "MIT",
+  "repository": "github:sreyassabbani/saterminal",
+  "os": ["linux"],
+  "cpu": ["arm64"],
+  "libc": ["musl"],
+  "preferUnplugged": true,
+  "files": ["bin"]
+}
