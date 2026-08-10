@@ -253,6 +253,14 @@
     url = "https://registry.npmjs.org/react/-/react-19.2.0.tgz";
     hash = "sha512-tmbWg6W31tQLeB5cdIBOicJDJRR2KzXsV7uSK9iNfLWQ5bIZfxuPEHp7M8wiHyHnn0DD1i7w3Zmin0FtkrwoCQ==";
   };
+  "saterminal-darwin-arm64" = copyPathToStore ../packages/saterminal-darwin-arm64;
+  "saterminal-darwin-x64" = copyPathToStore ../packages/saterminal-darwin-x64;
+  "saterminal-linux-arm64" = copyPathToStore ../packages/saterminal-linux-arm64;
+  "saterminal-linux-arm64-musl" = copyPathToStore ../packages/saterminal-linux-arm64-musl;
+  "saterminal-linux-x64" = copyPathToStore ../packages/saterminal-linux-x64;
+  "saterminal-linux-x64-musl" = copyPathToStore ../packages/saterminal-linux-x64-musl;
+  "saterminal-win32-arm64" = copyPathToStore ../packages/saterminal-win32-arm64;
+  "saterminal-win32-x64" = copyPathToStore ../packages/saterminal-win32-x64;
   "scheduler@0.27.0" = fetchurl {
     url = "https://registry.npmjs.org/scheduler/-/scheduler-0.27.0.tgz";
     hash = "sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==";

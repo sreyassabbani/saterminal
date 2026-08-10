@@ -19,7 +19,7 @@
   "scripts": {
     "bench:tui": "bun run scripts/benchmark-tui.ts",
     "build": "bun build --compile --minify --outfile dist/sat src/cli/index.ts",
-    "nix:deps": "bun2nix -o nix/bun.nix",
+    "nix:deps": "bun2nix --copy-prefix ../ -o nix/bun.nix",
     "update-bank": "bun run scripts/update-question-bank.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit",

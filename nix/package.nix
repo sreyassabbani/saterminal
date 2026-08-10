@@ -10,6 +10,7 @@ bun2nix.mkDerivation {
       ../bun.lock
       ../data
       ../package.json
+      (lib.fileset.fileFilter (file: file.name == "package.json") ../packages)
       ../src
       ../tsconfig.json
     ];
