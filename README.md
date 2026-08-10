@@ -7,10 +7,10 @@ If you ever need to study one question at a time, you shouldn't be downloading w
 ## Get started
 
 ```sh
-bun install -g saterminal
+npm install -g saterminal
 ```
 
-This installation method requires the [Bun runtime](https://bun.sh/). The package is hosted on npm, but plain `npm install -g` does not install Bun.
+The npm package installs a standalone executable for the current operating system and architecture. Bun is not required to run it.
 
 OR
 
@@ -18,7 +18,7 @@ OR
 brew install sreyassabbani/tap/saterminal
 ```
 
-Homebrew installs Bun as a dependency.
+Homebrew installs the same standalone executable.
 
 Now, you can run `sat` anywhere.
 
@@ -130,6 +130,8 @@ Avoid `bun link` for normal development: it makes `sat` resolve to the checkout 
 
 `bun run build` replaces `dist/sat` with a compiled, minified Bun executable for the current machine. Use it for normal testing of a non-tagged tip version. It bundles the application, OpenTUI's native renderer, its other dependencies, and the Bun runtime.
 
+Tagged releases cross-compile the same entrypoint for macOS, glibc Linux, musl Linux, and Windows on supported x64 and ARM64 architectures. npm installs only the platform package matching the user's machine.
+
 Use `nix build` to build the reproducible Nix package:
 
 ```sh
@@ -179,9 +181,12 @@ bun pm version <increment>
 ```
 
 The increment follows SemVer: `major`, `minor`, or `patch`. This commits the version change and creates its annotated `v…` tag.
+The version lifecycle keeps every platform package and the dispatcher's optional dependencies on that same version.
 
 Push the commit and its release tag together:
 
 ```sh
 git push --follow-tags
 ```
+
+The platform packages need one-time npm setup before the first binary release. Add a short-lived granular publishing token as the `NPM_TOKEN` repository secret for that release. After the workflow creates the packages, configure `publish.yml` as the trusted publisher for each platform package on npm and delete the secret. Later releases use npm's GitHub OIDC publishing.
