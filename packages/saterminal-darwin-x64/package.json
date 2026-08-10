@@ -2,9 +2,18 @@
   "name": "saterminal-darwin-x64",
   "version": "0.6.10",
   "license": "MIT",
-  "repository": "github:sreyassabbani/saterminal",
-  "os": ["darwin"],
-  "cpu": ["x64"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sreyassabbani/saterminal.git"
+  },
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "x64"
+  ],
   "preferUnplugged": true,
-  "files": ["bin"]
+  "files": [
+    "bin"
+  ]
 }

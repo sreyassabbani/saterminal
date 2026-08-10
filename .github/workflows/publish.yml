@@ -6,7 +6,175 @@ on:
       - "v*"
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Confirm release versions
+        run: |
+          package_version="$(node -p 'require("./package.json").version')"
+          test "$GITHUB_REF_NAME" = "v$package_version"
+          for package_json in packages/*/package.json; do
+            test "$(node -p "require('./$package_json').version")" = "$package_version"
+          done
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Verify source
+        run: |
+          bun run typecheck
+          bun test
+          bun run build
+          ./dist/sat --version
+
+  build-platforms:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: saterminal-darwin-arm64
+            target: bun-darwin-arm64
+            os: darwin
+            cpu: arm64
+            binary: sat
+          - package: saterminal-darwin-x64
+            target: bun-darwin-x64-baseline
+            os: darwin
+            cpu: x64
+            binary: sat
+          - package: saterminal-linux-arm64
+            target: bun-linux-arm64
+            os: linux
+            cpu: arm64
+            binary: sat
+          - package: saterminal-linux-arm64-musl
+            target: bun-linux-arm64-musl
+            os: linux
+            cpu: arm64
+            binary: sat
+          - package: saterminal-linux-x64
+            target: bun-linux-x64-baseline
+            os: linux
+            cpu: x64
+            binary: sat
+          - package: saterminal-linux-x64-musl
+            target: bun-linux-x64-musl
+            os: linux
+            cpu: x64
+            binary: sat
+          - package: saterminal-win32-arm64
+            target: bun-windows-arm64
+            os: win32
+            cpu: arm64
+            binary: sat.exe
+          - package: saterminal-win32-x64
+            target: bun-windows-x64-baseline
+            os: win32
+            cpu: x64
+            binary: sat.exe
+
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install target dependencies
+        run: bun install --frozen-lockfile --os=${{ matrix.os }} --cpu=${{ matrix.cpu }}
+
+      - name: Compile standalone executable
+        run: |
+          mkdir -p "packages/${{ matrix.package }}/bin"
+          bun build --compile --minify \
+            --target=${{ matrix.target }} \
+            --outfile="packages/${{ matrix.package }}/bin/${{ matrix.binary }}" \
+            src/cli/index.ts
+          chmod 0755 "packages/${{ matrix.package }}/bin/${{ matrix.binary }}"
+
+      - name: Smoke-test Linux x64 executable
+        if: matrix.package == 'saterminal-linux-x64'
+        run: |
+          package_version="$(node -p 'require("./package.json").version')"
+          test "$(./packages/saterminal-linux-x64/bin/sat --version)" = "$package_version"
+
+      - name: Pack platform package
+        run: |
+          mkdir artifacts
+          npm pack "./packages/${{ matrix.package }}" \
+            --silent \
+            --pack-destination artifacts
+
+      - name: Upload platform package
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.package }}
+          path: artifacts/*.tgz
+          if-no-files-found: error
+
+  publish-platforms:
+    needs: build-platforms
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - saterminal-darwin-arm64
+          - saterminal-darwin-x64
+          - saterminal-linux-arm64
+          - saterminal-linux-arm64-musl
+          - saterminal-linux-x64
+          - saterminal-linux-x64-musl
+          - saterminal-win32-arm64
+          - saterminal-win32-x64
+
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Download platform package
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.package }}
+          path: artifact
+
+      - name: Publish platform package
+        run: npm publish artifact/*.tgz --access public
+
   publish:
+    needs: publish-platforms
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -23,35 +191,8 @@ jobs:
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Confirm the tag matches the package version
-        run: |
-          package_version="$(node -p 'require("./package.json").version')"
-          test "$GITHUB_REF_NAME" = "v$package_version"
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Verify package
-        run: |
-          bun run typecheck
-          bun test
-          bun run build
-          ./dist/sat --version
-
-      - name: Verify packed CLI
-        run: |
-          package_version="$(node -p 'require("./package.json").version')"
-          package_directory="$(mktemp -d)"
-          package_tarball="$(npm pack --silent --pack-destination "$package_directory")"
-          BUN_INSTALL="$package_directory/bun" bun install --global "$package_directory/$package_tarball"
-          installed_version="$(PATH="$package_directory/bun/bin:$PATH" sat --version)"
-          test "$installed_version" = "$package_version"
-
-      - name: Publish
-        run: npm publish
+      - name: Publish dispatcher package
+        run: npm publish --access public
 
   update-homebrew:
     needs: publish
@@ -79,26 +220,31 @@ jobs:
       - name: Update Homebrew formula
         run: |
           package_version="$(node -p 'require("./package.json").version')"
-          package_tarball="$(mktemp)"
-          trap 'rm -f "$package_tarball"' EXIT
-
+          package_directory="$(mktemp -d)"
           published=false
+
           for attempt in {1..12}; do
-            if tarball_url="$(npm view "saterminal@$package_version" dist.tarball 2>/dev/null)" &&
-              curl --fail --location --silent --show-error "$tarball_url" --output "$package_tarball"; then
+            if curl --fail --location --silent --show-error \
+                "https://registry.npmjs.org/saterminal-darwin-arm64/-/saterminal-darwin-arm64-$package_version.tgz" \
+                --output "$package_directory/arm64.tgz" &&
+              curl --fail --location --silent --show-error \
+                "https://registry.npmjs.org/saterminal-darwin-x64/-/saterminal-darwin-x64-$package_version.tgz" \
+                --output "$package_directory/x64.tgz"; then
               published=true
               break
             fi
-            echo "Published tarball not available yet (attempt $attempt/12)"
+            echo "Published platform tarballs not available yet (attempt $attempt/12)"
             sleep 5
           done
           test "$published" = true
 
-          tarball_sha256="$(sha256sum "$package_tarball" | cut -d ' ' -f 1)"
+          arm64_sha256="$(sha256sum "$package_directory/arm64.tgz" | cut -d ' ' -f 1)"
+          x64_sha256="$(sha256sum "$package_directory/x64.tgz" | cut -d ' ' -f 1)"
           node .github/scripts/update-homebrew-formula.mjs \
             homebrew-tap/Formula/saterminal.rb \
             "$package_version" \
-            "$tarball_sha256"
+            "$arm64_sha256" \
+            "$x64_sha256"
 
           if git -C homebrew-tap diff --quiet -- Formula/saterminal.rb; then
             echo "Homebrew formula already points to saterminal $package_version"

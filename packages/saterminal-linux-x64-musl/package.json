@@ -2,10 +2,21 @@
   "name": "saterminal-linux-x64-musl",
   "version": "0.6.10",
   "license": "MIT",
-  "repository": "github:sreyassabbani/saterminal",
-  "os": ["linux"],
-  "cpu": ["x64"],
-  "libc": ["musl"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sreyassabbani/saterminal.git"
+  },
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "libc": [
+    "musl"
+  ],
   "preferUnplugged": true,
-  "files": ["bin"]
+  "files": [
+    "bin"
+  ]
 }

@@ -2,9 +2,18 @@
   "name": "saterminal-win32-x64",
   "version": "0.6.10",
   "license": "MIT",
-  "repository": "github:sreyassabbani/saterminal",
-  "os": ["win32"],
-  "cpu": ["x64"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sreyassabbani/saterminal.git"
+  },
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
   "preferUnplugged": true,
-  "files": ["bin"]
+  "files": [
+    "bin"
+  ]
 }

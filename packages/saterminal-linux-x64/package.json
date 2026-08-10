@@ -2,10 +2,21 @@
   "name": "saterminal-linux-x64",
   "version": "0.6.10",
   "license": "MIT",
-  "repository": "github:sreyassabbani/saterminal",
-  "os": ["linux"],
-  "cpu": ["x64"],
-  "libc": ["glibc"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sreyassabbani/saterminal.git"
+  },
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "libc": [
+    "glibc"
+  ],
   "preferUnplugged": true,
-  "files": ["bin"]
+  "files": [
+    "bin"
+  ]
 }
