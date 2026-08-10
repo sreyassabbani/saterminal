@@ -31,8 +31,8 @@ export const skillLabels: Record<SkillCode, string> = {
   WIC: "Words in Context",
   TSP: "Text Structure and Purpose",
   CTC: "Cross-Text Connections",
-  SYN: "Transitions",
-  TRA: "Rhetorical Synthesis",
+  SYN: "Rhetorical Synthesis",
+  TRA: "Transitions",
   BOU: "Boundaries",
   FSS: "Form, Structure, and Sense",
 };
