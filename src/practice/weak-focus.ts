@@ -7,5 +7,5 @@ export function weakPracticeFocus(attempts: Iterable<Attempt>, base: Focus, skil
     .filter((row) => row.missed > 0)
     .slice(0, skillLimit)
     .map((row) => row.skill);
-  return skills.length ? { difficulties: [...base.difficulties], skills } : undefined;
+  return skills.length ? { newOnly: base.newOnly, difficulties: [...base.difficulties], skills } : undefined;
 }

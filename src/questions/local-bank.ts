@@ -5,7 +5,7 @@ import { questionBankCachePath } from "@/local-data/paths.ts";
 import type { Focus } from "@/questions/focus.ts";
 import type { Question } from "@/questions/question.ts";
 
-export const questionBankVersion = 2;
+export const questionBankVersion = 3;
 export { bundledQuestionBankPath };
 
 export type QuestionBank = {
@@ -98,13 +98,23 @@ export async function nextQuestion(
 ): Promise<Question | undefined> {
   const excluded = new Set(excludedIds);
   const bank = await loadQuestionBank();
+  const newestAddition = focus.newOnly ? newestAdditionDate(bank.questions) : undefined;
   const candidates = bank.questions.filter((question) =>
     !excluded.has(question.id) &&
+    (!focus.newOnly || (newestAddition !== undefined && question.addedAt === newestAddition)) &&
     focus.difficulties.includes(question.difficulty) &&
     focus.skills.includes(question.skill)
   );
   if (candidates.length === 0) return undefined;
   return candidates[Math.min(candidates.length - 1, Math.floor(random() * candidates.length))];
+}
+
+function newestAdditionDate(questions: readonly Question[]): string | undefined {
+  let newest: string | undefined;
+  for (const question of questions) {
+    if (question.addedAt && (!newest || question.addedAt > newest)) newest = question.addedAt;
+  }
+  return newest;
 }
 
 export function resetQuestionBankMemoryCache(): void {

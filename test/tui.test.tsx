@@ -3,8 +3,10 @@ import { createTestRenderer, type TestRenderer } from "@opentui/core/testing";
 import { createRoot } from "@opentui/react";
 import { act, useState } from "react";
 import { Screen } from "@/tui/components/chrome.tsx";
+import { defaultFocus } from "@/questions/focus.ts";
 import { Box, Text } from "@/tui/components/primitives.tsx";
 import { useInput } from "@/tui/hooks/use-input.ts";
+import { FocusScreen } from "@/tui/screens/focus.tsx";
 
 const renderers: TestRenderer[] = [];
 
@@ -55,6 +57,20 @@ describe("tui", () => {
     expect(frame).toContain("selected 1");
     expect(frame).toContain("submitted");
   });
+
+  test("toggles newest-release questions from the focus screen", async () => {
+    const setup = await createTestRenderer({ width: 100, height: 30 });
+    renderers.push(setup.renderer);
+
+    act(() => createRoot(setup.renderer).render(<FocusFixture />));
+    await act(() => setup.renderOnce());
+    expect(setup.captureCharFrame()).toContain("Newest release only");
+
+    await act(async () => setup.mockInput.typeText(" "));
+    await act(() => setup.renderOnce());
+
+    expect(setup.captureCharFrame()).toContain("newest release · 10 skills");
+  });
 });
 
 function InputFixture() {
@@ -65,4 +81,9 @@ function InputFixture() {
     if (key.return) setSubmitted(true);
   });
   return <Text>selected {selected} {submitted ? "submitted" : "waiting"}</Text>;
+}
+
+function FocusFixture() {
+  const [focus, setFocus] = useState(defaultFocus);
+  return <FocusScreen focus={focus} onChange={setFocus} onStart={() => {}} />;
 }

@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Database } from "bun:sqlite";
 import { openDatabase } from "@/database/index.ts";
+import { loadFocus, saveFocus } from "@/database/focus-repository.ts";
 import { ensureLocalData } from "@/local-data/setup.ts";
 import { loadAttemptEvents, loadAttempts, recordAnswer } from "@/database/progress-repository.ts";
 import { createAnswerRecord } from "@/progress/attempt.ts";
@@ -58,6 +59,13 @@ describe("database", () => {
     expect(loadAttemptEvents(databasePath)).toEqual([]);
   });
 
+  test("persists the newest-release focus toggle", () => {
+    const databasePath = path();
+    saveFocus({ newOnly: true, difficulties: ["H"], skills: ["INF"] }, databasePath);
+
+    expect(loadFocus(databasePath)).toEqual({ newOnly: true, difficulties: ["H"], skills: ["INF"] });
+  });
+
   test("migrates existing version-one study data", () => {
     const databasePath = path();
     const database = new Database(databasePath);
@@ -79,6 +87,7 @@ describe("database", () => {
     const database = new Database(databasePath);
     database.exec(`
       create table attempts (question_id text primary key, outcome text not null, answered_at text not null, duration_seconds integer not null, difficulty text, domain text, skill text);
+      create table focus (id integer primary key, difficulties text not null, skills text not null, updated_at text not null);
       insert into attempts values ('kept', 'incorrect', '2026-01-01T00:00:00.000Z', 42, 'M', 'CAS', 'WIC');
       pragma user_version = 2;
     `);

@@ -1,6 +1,6 @@
 import type { Database } from "bun:sqlite";
 
-export const schemaVersion = 3;
+export const schemaVersion = 4;
 
 export function migrate(database: Database): void {
   const version = userVersion(database);
@@ -9,6 +9,7 @@ export function migrate(database: Database): void {
   else {
     if (version === 1) migrateFromVersionOne(database);
     if (version <= 2) migrateFromVersionTwo(database);
+    if (version <= 3) migrateFromVersionThree(database);
   }
 }
 
@@ -42,6 +43,7 @@ function createSchema(database: Database): void {
     );
     create table focus (
       id integer primary key check (id = 1),
+      new_only integer not null default 0 check (new_only in (0, 1)),
       difficulties text not null,
       skills text not null,
       updated_at text not null
@@ -49,6 +51,15 @@ function createSchema(database: Database): void {
     create index attempt_events_answered_at_idx on attempt_events(answered_at);
     create index attempt_events_question_id_idx on attempt_events(question_id);
     create index attempts_answered_at_idx on attempts(answered_at);
+    pragma user_version = ${schemaVersion};
+    commit;
+  `);
+}
+
+function migrateFromVersionThree(database: Database): void {
+  database.exec(`
+    begin;
+    alter table focus add column new_only integer not null default 0 check (new_only in (0, 1));
     pragma user_version = ${schemaVersion};
     commit;
   `);

@@ -10,6 +10,7 @@ export type QuestionChoice = {
 export type Question = {
   id: string;
   sourceId: string;
+  addedAt?: string;
   difficulty: Difficulty;
   domain: DomainCode;
   skill: SkillCode;

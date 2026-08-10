@@ -35,7 +35,8 @@ describe("study queues", () => {
       { questionId: "inf-1", outcome: "correct", answeredAt: "2026-01-04T00:00:00.000Z", durationSeconds: 15, difficulty: "M", domain: "INI", skill: "INF" },
     ];
 
-    expect(weakPracticeFocus(attempts, { difficulties: ["H"], skills: ["INF"] })).toEqual({
+    expect(weakPracticeFocus(attempts, { newOnly: true, difficulties: ["H"], skills: ["INF"] })).toEqual({
+      newOnly: true,
       difficulties: ["H"],
       skills: ["WIC", "BOU"],
     });

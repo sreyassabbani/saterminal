@@ -2,24 +2,31 @@ import type { Difficulty, DomainCode, SkillCode } from "@/questions/question.ts"
 import { difficulties, domains, skills, skillsByDomain } from "@/questions/taxonomy.ts";
 
 export type Focus = {
+  newOnly: boolean;
   difficulties: Difficulty[];
   skills: SkillCode[];
 };
 
 export const defaultFocus: Focus = {
+  newOnly: false,
   difficulties: ["M", "H"],
   skills: [...skills],
 };
 
 export function normalizeFocus(value: unknown): Focus {
   const raw = value && typeof value === "object"
-    ? value as { difficulties?: unknown; skills?: unknown; domains?: unknown }
+    ? value as { newOnly?: unknown; difficulties?: unknown; skills?: unknown; domains?: unknown }
     : {};
 
   return {
+    newOnly: raw.newOnly === true,
     difficulties: selection(raw.difficulties, difficulties, defaultFocus.difficulties),
     skills: normalizedSkills(raw.skills, raw.domains),
   };
+}
+
+export function toggleNewOnly(focus: Focus): Focus {
+  return { ...focus, newOnly: !focus.newOnly };
 }
 
 export function selectedDomains(focus: Focus): DomainCode[] {

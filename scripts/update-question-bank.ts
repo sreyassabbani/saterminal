@@ -13,6 +13,7 @@ const apiBaseUrl = "https://practicesat.vercel.app/api";
 const outputPath = "data/question-bank.json.zst";
 const concurrency = 8;
 const maxFetchAttempts = 4;
+const refreshDate = new Date().toISOString().slice(0, 10);
 
 type ApiEnvelope<T> = { success: boolean; data: T; error?: string; message?: string };
 type SourceMeta = {
@@ -143,9 +144,15 @@ function uniqueMetas(metas: SourceMeta[]): SourceMeta[] {
 function mergeQuestions(previousBank: QuestionBank | undefined, fetchedQuestions: Question[]): Question[] {
   if (!previousBank) return fetchedQuestions;
   const fetchedById = new Map(fetchedQuestions.map((question) => [question.id, question]));
-  const retained = previousBank.questions.map((question) => fetchedById.get(question.id) ?? question);
+  const retained = previousBank.questions.map((question) => {
+    const fetched = fetchedById.get(question.id);
+    return fetched ? { ...fetched, ...(question.addedAt ? { addedAt: question.addedAt } : {}) } : question;
+  });
   const previousIds = new Set(previousBank.questions.map((question) => question.id));
-  return [...retained, ...fetchedQuestions.filter((question) => !previousIds.has(question.id))];
+  return [
+    ...retained,
+    ...fetchedQuestions.filter((question) => !previousIds.has(question.id)).map((question) => ({ ...question, addedAt: refreshDate })),
+  ];
 }
 
 function validateBank(bank: QuestionBank) {

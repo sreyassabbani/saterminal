@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Focus } from "@/questions/focus.ts";
-import { selectedDomains, toggleDifficulty, toggleDomain, toggleSkill } from "@/questions/focus.ts";
+import { selectedDomains, toggleDifficulty, toggleDomain, toggleNewOnly, toggleSkill } from "@/questions/focus.ts";
 import type { Difficulty, DomainCode, SkillCode } from "@/questions/question.ts";
 import { difficulties, difficultyLabels, domains, domainLabels, skillLabels, skillsByDomain } from "@/questions/taxonomy.ts";
 import { HorizontalRule, Screen } from "@/tui/components/chrome.tsx";
@@ -14,6 +14,7 @@ type FocusPosition = {
 };
 
 type FocusRow =
+  | { kind: "release"; value: "newest" }
   | { kind: "difficulty"; value: Difficulty }
   | { kind: "domain"; value: DomainCode }
   | { kind: "skill"; value: SkillCode };
@@ -21,7 +22,7 @@ type FocusRow =
 type SelectionState = "none" | "partial" | "all";
 
 type FocusColumn = {
-  id: "difficulty" | DomainCode;
+  id: "release" | "difficulty" | DomainCode;
   rows: FocusRow[];
 };
 
@@ -81,7 +82,7 @@ export function FocusScreen({ focus, notice, onChange, onStart }: FocusScreenPro
     else if (key.return) onStart();
   });
   return (
-    <Screen title="focus" detail={`${focus.skills.length} skills · ${focus.difficulties.join(",")} · ${selectedDomains(focus).length} domains`} footer="j/k move · tab/←/→ group · space toggle · enter start">
+    <Screen title="focus" detail={`${focus.newOnly ? "newest release · " : ""}${focus.skills.length} skills · ${focus.difficulties.join(",")} · ${selectedDomains(focus).length} domains`} footer="j/k move · tab/←/→ group · space toggle · enter start">
       {notice ? <Box marginBottom={1}><Text color="yellow">{notice}</Text></Box> : null}
       <FocusGrid focus={focus} columns={columns} position={normalized} width={width} />
     </Screen>
@@ -89,14 +90,17 @@ export function FocusScreen({ focus, notice, onChange, onStart }: FocusScreenPro
 }
 
 function FocusGrid({ focus, columns, position, width }: FocusGridProps) {
-  const [difficulty, ...domains] = columns;
-  const domainColumns = domains.map((column, index) => ({ column, columnIndex: index + 1 }));
+  const [release, difficulty, ...domains] = columns;
+  const domainColumns = domains.map((column, index) => ({ column, columnIndex: index + 2 }));
 
   return (
     <Box flexDirection="column">
-      <Text bold color="cyan">Difficulty</Text>
+      <Text bold color="cyan">Question set</Text>
       <HorizontalRule width={width} />
-      <DifficultyChoices focus={focus} column={difficulty} position={position} />
+      <FocusChoices focus={focus} column={release} position={position} columnIndex={0} />
+      <HorizontalRule width={width} />
+      <Text bold color="cyan">Difficulty</Text>
+      <FocusChoices focus={focus} column={difficulty} position={position} columnIndex={1} />
       <HorizontalRule width={width} />
       <Box marginTop={1}>
         <DomainGrid focus={focus} columns={domainColumns} position={position} width={width} />
@@ -105,7 +109,7 @@ function FocusGrid({ focus, columns, position, width }: FocusGridProps) {
   );
 }
 
-function DifficultyChoices({ focus, column, position }: { focus: Focus; column: FocusColumn; position: FocusPosition }) {
+function FocusChoices({ focus, column, position, columnIndex }: { focus: Focus; column: FocusColumn; position: FocusPosition; columnIndex: number }) {
   return (
     <Box flexDirection="column">
       {column.rows.map((row, rowIndex) => (
@@ -113,7 +117,7 @@ function DifficultyChoices({ focus, column, position }: { focus: Focus; column: 
           key={`${row.kind}-${row.value}`}
           focus={focus}
           row={row}
-          active={position.column === 0 && position.row === rowIndex}
+          active={position.column === columnIndex && position.row === rowIndex}
         />
       ))}
     </Box>
@@ -196,11 +200,13 @@ function chunks<T>(values: readonly T[], size: number): T[][] {
 }
 
 function columnLabel(column: FocusColumn, compact = false): string {
+  if (column.id === "release") return "Question set";
   if (column.id === "difficulty") return "Difficulty";
   return compact ? column.id : `${column.id}  ${domainLabels[column.id]}`;
 }
 
 function focusLabel(row: FocusRow, compact = false): string {
+  if (row.kind === "release") return "Newest release only (July)";
   if (row.kind === "difficulty") return `${row.value}  ${difficultyLabels[row.value]}`;
   if (row.kind === "domain") return "All skills";
   return compact ? row.value : `${row.value}  ${skillLabels[row.value]}`;
@@ -213,6 +219,7 @@ function focusChoiceWidth(row: FocusRow): number {
 
 function focusColumns(): FocusColumn[] {
   return [
+    { id: "release", rows: [{ kind: "release", value: "newest" }] },
     { id: "difficulty", rows: difficulties.map((value) => ({ kind: "difficulty", value })) },
     ...domains.map((domain) => ({
       id: domain,
@@ -225,12 +232,14 @@ function focusColumns(): FocusColumn[] {
 }
 
 function toggleRow(focus: Focus, row: FocusRow): Focus {
+  if (row.kind === "release") return toggleNewOnly(focus);
   if (row.kind === "difficulty") return toggleDifficulty(focus, row.value);
   if (row.kind === "domain") return toggleDomain(focus, row.value);
   return toggleSkill(focus, row.value);
 }
 
 function rowSelection(focus: Focus, row: FocusRow): SelectionState {
+  if (row.kind === "release") return focus.newOnly ? "all" : "none";
   if (row.kind === "difficulty") return focus.difficulties.includes(row.value) ? "all" : "none";
   if (row.kind === "skill") return focus.skills.includes(row.value) ? "all" : "none";
   const selected = skillsByDomain[row.value].filter((skill) => focus.skills.includes(skill)).length;

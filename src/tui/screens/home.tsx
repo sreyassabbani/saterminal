@@ -83,7 +83,7 @@ function homeSections(
     {
       label: "SETTINGS",
       items: [
-        { id: "focus", label: "Focus", detail: `${focus.skills.length} skills · ${focus.difficulties.join(", ")}` },
+        { id: "focus", label: "Focus", detail: `${focus.newOnly ? "newest · " : ""}${focus.skills.length} skills · ${focus.difficulties.join(", ")}` },
         { id: "preferences", label: "General preferences", detail: `${preferences.display.resultDetail} results` },
       ],
     },
