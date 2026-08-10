@@ -22,7 +22,8 @@
     "nix:deps": "bun2nix -o nix/bun.nix",
     "update-bank": "bun run scripts/update-question-bank.ts",
     "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "version": "bun .github/scripts/sync-package-versions.mjs && bun install --lockfile-only && git add package.json bun.lock packages/*/package.json"
   },
   "optionalDependencies": {
     "saterminal-darwin-arm64": "0.6.10",
