@@ -117,11 +117,22 @@ jobs:
             src/cli/index.ts
           chmod 0755 "packages/${{ matrix.package }}/bin/${{ matrix.binary }}"
 
-      - name: Smoke-test Linux x64 executable
+      - name: Smoke-test Linux x64 packages
         if: matrix.package == 'saterminal-linux-x64'
         run: |
           package_version="$(node -p 'require("./package.json").version')"
           test "$(./packages/saterminal-linux-x64/bin/sat --version)" = "$package_version"
+
+          package_directory="$(mktemp -d)"
+          install_directory="$(mktemp -d)"
+          npm pack . --silent --pack-destination "$package_directory"
+          npm pack ./packages/saterminal-linux-x64 --silent --pack-destination "$package_directory"
+          npm install --global \
+            --prefix "$install_directory" \
+            --omit=optional \
+            "$package_directory/saterminal-$package_version.tgz" \
+            "$package_directory/saterminal-linux-x64-$package_version.tgz"
+          test "$("$install_directory/bin/sat" --version)" = "$package_version"
 
       - name: Pack platform package
         run: |
