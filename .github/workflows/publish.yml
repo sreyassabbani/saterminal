@@ -182,7 +182,7 @@ jobs:
           path: artifact
 
       - name: Publish platform package
-        run: npm publish artifact/*.tgz --access public
+        run: npm publish ./artifact/*.tgz --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
