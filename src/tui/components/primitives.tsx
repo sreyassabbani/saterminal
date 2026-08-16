@@ -23,13 +23,14 @@ type StyledTextProps = Omit<TextProps, "fg" | "attributes"> & {
   bold?: boolean;
   italic?: boolean;
   underline?: boolean;
+  strikethrough?: boolean;
 };
 
 const textNesting = createContext(false);
 
-export function Text({ color, bold = false, italic = false, underline = false, children, ...props }: StyledTextProps) {
+export function Text({ color, bold = false, italic = false, underline = false, strikethrough = false, children, ...props }: StyledTextProps) {
   const nested = useContext(textNesting);
-  const attributes = textAttributes({ bold, italic, underline });
+  const attributes = textAttributes({ bold, italic, underline, strikethrough });
   const style = {
     ...(color ? { fg: palette[color] } : {}),
     ...(attributes ? { attributes } : {}),
@@ -46,10 +47,11 @@ export function Text({ color, bold = false, italic = false, underline = false, c
   );
 }
 
-function textAttributes({ bold, italic, underline }: { bold: boolean; italic: boolean; underline: boolean }): number {
+function textAttributes({ bold, italic, underline, strikethrough }: { bold: boolean; italic: boolean; underline: boolean; strikethrough: boolean }): number {
   return (bold ? TextAttributes.BOLD : 0)
     | (italic ? TextAttributes.ITALIC : 0)
-    | (underline ? TextAttributes.UNDERLINE : 0);
+    | (underline ? TextAttributes.UNDERLINE : 0)
+    | (strikethrough ? TextAttributes.STRIKETHROUGH : 0);
 }
 
 function spanProps(props: Omit<TextProps, "fg" | "attributes" | "children">): SpanProps {

@@ -23,6 +23,7 @@ type ViewportProps = {
 
 type AnswerChoicesProps = ViewportProps & {
   selected: number;
+  crossedOut?: ReadonlySet<number>;
 };
 
 export function QuestionContent({ question, width, height, scroll = 0 }: ViewportProps) {
@@ -59,14 +60,19 @@ export function questionContentLayout(question: Question, width: number): TextSe
   ];
 }
 
-export function AnswerChoices({ question, selected, width, height, scroll = 0 }: AnswerChoicesProps) {
+export function AnswerChoices({ question, selected, crossedOut = new Set(), width, height, scroll = 0 }: AnswerChoicesProps) {
   const { lines } = answerChoiceLayout(question, selected, width);
   const start = clampedScroll(scroll, lines.length, height);
   const visible = lines.slice(start, start + height);
   return (
     <Box flexDirection="column">
       {visible.map((entry, index) => (
-        <Text key={`${start}-${index}`} color={entry.choiceIndex === selected ? "yellow" : undefined} bold={entry.choiceIndex === selected}>
+        <Text
+          key={`${start}-${index}`}
+          color={entry.choiceIndex === selected ? "yellow" : undefined}
+          bold={entry.choiceIndex === selected}
+          strikethrough={entry.choiceIndex !== undefined && crossedOut.has(entry.choiceIndex)}
+        >
           {entry.text}
         </Text>
       ))}

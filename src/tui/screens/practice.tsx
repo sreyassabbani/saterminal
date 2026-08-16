@@ -32,6 +32,7 @@ type QuestionPaneProps = {
 
 type AnswerPaneProps = QuestionPaneProps & {
   selected: number;
+  crossedOut: ReadonlySet<number>;
 };
 
 export function PracticeScreen({ question, onAnswer, onSkip }: PracticeScreenProps) {
@@ -42,6 +43,7 @@ export function PracticeScreen({ question, onAnswer, onSkip }: PracticeScreenPro
   const pageSize = Math.max(4, viewportHeight - 2);
   const [activePane, setActivePane] = useState<PracticePane>("question");
   const [selected, setSelected] = useState(0);
+  const [crossedOut, setCrossedOut] = useState<ReadonlySet<number>>(new Set());
   const [questionScroll, setQuestionScroll] = useState(0);
   const [answerScroll, setAnswerScroll] = useState(0);
   const [elapsed, setElapsed] = useState(0);
@@ -88,6 +90,14 @@ export function PracticeScreen({ question, onAnswer, onSkip }: PracticeScreenPro
       setActivePane("answers");
     } else if (key.pageUp || input === "[") scrollActivePane(-pageSize);
     else if (key.pageDown || input === "]") scrollActivePane(pageSize);
+    else if (input === "x") {
+      setCrossedOut((current) => {
+        const next = new Set(current);
+        if (next.has(selected)) next.delete(selected);
+        else next.add(selected);
+        return next;
+      });
+    }
     else if (key.return && question.choices[selected]) onAnswer(question.choices[selected].key, elapsed);
     else {
       const direct = question.choices.findIndex((choice) => choice.key.toLowerCase() === input.toLowerCase());
@@ -112,7 +122,7 @@ export function PracticeScreen({ question, onAnswer, onSkip }: PracticeScreenPro
 
   const footer = unsupported
     ? "o open · n/x/enter skip · space pause · t timer"
-    : "j/k or A-D choose · enter submit · tab/←/→ pane · [/] scroll · space pause · t timer";
+    : "j/k or A-D choose · x cross out · enter submit · tab/←/→ pane · [/] scroll · space pause · t timer";
 
   return (
     <Screen title="practice" detail={timer} footer={footer}>
@@ -137,6 +147,7 @@ export function PracticeScreen({ question, onAnswer, onSkip }: PracticeScreenPro
               active={activePane === "answers"}
               question={question}
               selected={selected}
+              crossedOut={crossedOut}
               width={paneWidth}
               height={viewportHeight}
               scroll={answerScroll}
@@ -157,11 +168,11 @@ function QuestionPane({ active, question, width, height, scroll }: QuestionPaneP
   );
 }
 
-function AnswerPane({ active, question, selected, width, height, scroll }: AnswerPaneProps) {
+function AnswerPane({ active, question, selected, crossedOut, width, height, scroll }: AnswerPaneProps) {
   return (
     <Box width={width} flexDirection="column">
       <PaneTitle active={active}>Answers</PaneTitle>
-      <AnswerChoices question={question} selected={selected} width={width} height={height} scroll={scroll} />
+      <AnswerChoices question={question} selected={selected} crossedOut={crossedOut} width={width} height={height} scroll={scroll} />
     </Box>
   );
 }

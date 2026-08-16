@@ -98,6 +98,7 @@ The footer always shows the keys available on the current screen. The common one
 | `Space` | Toggle a focus option; pause a running question timer |
 | `Enter` | Start, submit, continue, or open a history item |
 | `A`–`D` | Select an answer directly |
+| `x` | Cross out or restore the highlighted answer |
 | `[` / `]`, Page Up/Down | Scroll the active question, answer, or explanation pane |
 | `t` | Show or hide the timer while actively answering |
 | `m` | Return to the study home |

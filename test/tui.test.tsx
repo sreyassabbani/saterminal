@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { TextAttributes, type CapturedFrame } from "@opentui/core";
 import { createTestRenderer, type TestRenderer } from "@opentui/core/testing";
 import { createRoot } from "@opentui/react";
 import { act, useState } from "react";
@@ -93,6 +94,28 @@ describe("tui", () => {
     expect(pausedFrame).not.toContain("saterminal :: practice");
     expect(pausedFrame).not.toContain("space pause");
   });
+
+  test("crosses out and restores the highlighted practice answer", async () => {
+    const setup = await createTestRenderer({ width: 60, height: 12 });
+    renderers.push(setup.renderer);
+
+    act(() => {
+      createRoot(setup.renderer).render(
+        <PracticeScreen question={question} onAnswer={() => {}} onSkip={() => {}} />,
+      );
+    });
+    await act(() => setup.renderOnce());
+
+    await act(() => setup.mockInput.pressTab());
+    await act(() => setup.renderOnce());
+    await act(async () => setup.mockInput.typeText("x"));
+    await act(() => setup.renderOnce());
+    expect(answerAttributes(setup, "First answer")).toBe(TextAttributes.BOLD | TextAttributes.STRIKETHROUGH);
+
+    await act(async () => setup.mockInput.typeText("x"));
+    await act(() => setup.renderOnce());
+    expect(answerAttributes(setup, "First answer")).toBe(TextAttributes.BOLD);
+  });
 });
 
 const question: Question = {
@@ -122,4 +145,8 @@ function InputFixture() {
 function FocusFixture() {
   const [focus, setFocus] = useState(defaultFocus);
   return <FocusScreen focus={focus} onChange={setFocus} onStart={() => {}} />;
+}
+
+function answerAttributes(setup: { captureSpans: () => CapturedFrame }, text: string): number | undefined {
+  return setup.captureSpans().lines.flatMap((line) => line.spans).find((span) => span.text.includes(text))?.attributes;
 }
