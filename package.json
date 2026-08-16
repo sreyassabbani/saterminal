@@ -1,6 +1,6 @@
 {
   "name": "saterminal",
-  "version": "0.6.11",
+  "version": "0.6.12",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -26,14 +26,14 @@
     "version": "bun .github/scripts/sync-package-versions.mjs && bun install --lockfile-only && git add package.json bun.lock packages/*/package.json"
   },
   "optionalDependencies": {
-    "saterminal-darwin-arm64": "0.6.11",
-    "saterminal-darwin-x64": "0.6.11",
-    "saterminal-linux-arm64": "0.6.11",
-    "saterminal-linux-arm64-musl": "0.6.11",
-    "saterminal-linux-x64": "0.6.11",
-    "saterminal-linux-x64-musl": "0.6.11",
-    "saterminal-win32-arm64": "0.6.11",
-    "saterminal-win32-x64": "0.6.11"
+    "saterminal-darwin-arm64": "0.6.12",
+    "saterminal-darwin-x64": "0.6.12",
+    "saterminal-linux-arm64": "0.6.12",
+    "saterminal-linux-arm64-musl": "0.6.12",
+    "saterminal-linux-x64": "0.6.12",
+    "saterminal-linux-x64-musl": "0.6.12",
+    "saterminal-win32-arm64": "0.6.12",
+    "saterminal-win32-x64": "0.6.12"
   },
   "devDependencies": {
     "@opentui/core": "0.4.5",
