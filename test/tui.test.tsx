@@ -136,6 +136,7 @@ describe("tui", () => {
     await act(() => setup.renderOnce());
     expect(setup.captureCharFrame()).toContain("1 answered");
     expect(setup.captureCharFrame()).toContain("Today");
+    expect(setup.captureCharFrame()).toContain("less");
 
     await act(() => setup.mockInput.pressTab());
     await act(() => setup.mockInput.pressTab());

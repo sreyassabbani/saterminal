@@ -83,30 +83,32 @@ export function SummaryScreen({ attempts, events, onOpen, onBack }: { attempts: 
       {sideBySide ? (
         <Box flexDirection="row" gap={4}>
           <Box width={Math.floor((width - 4) / 2)} flexDirection="column" gap={1}>
-            <StatsPanel>
+            <StatsPanel active={activePane === "overview"}>
               <PaneTitle active={activePane === "overview"}>Overview</PaneTitle>
               {overview}
             </StatsPanel>
-            <StatsPanel>
+            <StatsPanel active={activePane === "heatmap"}>
               <PaneTitle active={activePane === "heatmap"}>Activity</PaneTitle>
               <Text color="gray">{currentActivity.activeDays} active days  ·  {currentActivity.todayCount} today</Text>
+              <ActivityLegend />
               <ActivityHeatmap days={currentActivity.days} selected={selectedDay} />
             </StatsPanel>
           </Box>
-          <StatsPanel width={Math.floor((width - 4) / 2)}>
+          <StatsPanel width={Math.floor((width - 4) / 2)} active={activePane === "day"}>
             <PaneTitle active={activePane === "day"}>{dayTitle}</PaneTitle>
             <DayAttempts day={selected} attempts={dayAttempts} selected={selectedAnswer} height={visibleAnswers} />
           </StatsPanel>
         </Box>
       ) : (
         <Box flexDirection="column" gap={1}>
-          <StatsPanel>
+          <StatsPanel active={activePane === "overview"}>
             <PaneTitle active={activePane === "overview"}>Overview</PaneTitle>
             {overview}
           </StatsPanel>
-          <StatsPanel>
+          <StatsPanel active={activePane === "heatmap"}>
             <PaneTitle active={activePane === "heatmap"}>Activity</PaneTitle>
             <Text color="gray">{currentActivity.activeDays} active days  ·  {currentActivity.todayCount} today</Text>
+            <ActivityLegend />
             <ActivityHeatmap days={currentActivity.days} selected={selectedDay} />
           </StatsPanel>
         </Box>
@@ -115,8 +117,22 @@ export function SummaryScreen({ attempts, events, onOpen, onBack }: { attempts: 
   );
 }
 
-function StatsPanel({ children, width }: { children: ReactNode; width?: number }) {
-  return <Box width={width} flexDirection="column" backgroundColor="#111827" paddingLeft={1} paddingRight={1} paddingTop={1} paddingBottom={1}>{children}</Box>;
+function StatsPanel({ active, children, width }: { active: boolean; children: ReactNode; width?: number }) {
+  return (
+    <Box
+      width={width}
+      flexDirection="column"
+      backgroundColor="#111827"
+      border
+      borderColor={active ? "#22d3ee" : "#334155"}
+      paddingLeft={1}
+      paddingRight={1}
+      paddingTop={1}
+      paddingBottom={1}
+    >
+      {children}
+    </Box>
+  );
 }
 
 function nextPane(current: SummaryPane, sideBySide: boolean): SummaryPane {
@@ -151,12 +167,19 @@ function ActivityHeatmap({ days, selected }: { days: readonly ActivityDay[]; sel
   );
 }
 
+function ActivityLegend() {
+  return (
+    <Text marginTop={1} color="gray">
+      less <Text color="gray">□</Text><Text color="green">■</Text><Text color="cyan">■</Text><Text color="yellow">■</Text> more
+    </Text>
+  );
+}
+
 function DayAttempts({ day, attempts, selected, height }: { day: ActivityDay | undefined; attempts: readonly Attempt[]; selected: number; height: number }) {
   if (!day) return null;
   const start = Math.max(0, Math.min(selected - height + 1, attempts.length - height));
   return (
     <Box flexDirection="column">
-      <Text bold>{longDate(day.date)}</Text>
       <Text color="gray">{day.count} submission{day.count === 1 ? "" : "s"}</Text>
       {attempts.length === 0 ? <Text color="gray" marginTop={1}>No questions answered.</Text> : (
         <Box flexDirection="column" marginTop={1}>
