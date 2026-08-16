@@ -4,9 +4,11 @@ import { createRoot } from "@opentui/react";
 import { act, useState } from "react";
 import { Screen } from "@/tui/components/chrome.tsx";
 import { defaultFocus } from "@/questions/focus.ts";
+import type { Question } from "@/questions/question.ts";
 import { Box, Text } from "@/tui/components/primitives.tsx";
 import { useInput } from "@/tui/hooks/use-input.ts";
 import { FocusScreen } from "@/tui/screens/focus.tsx";
+import { PracticeScreen } from "@/tui/screens/practice.tsx";
 
 const renderers: TestRenderer[] = [];
 
@@ -71,7 +73,41 @@ describe("tui", () => {
 
     expect(setup.captureCharFrame()).toContain("newest release · 10 skills");
   });
+
+  test("blanks the practice screen while paused", async () => {
+    const setup = await createTestRenderer({ width: 60, height: 12 });
+    renderers.push(setup.renderer);
+
+    act(() => createRoot(setup.renderer).render(
+      <PracticeScreen question={question} onAnswer={() => {}} onSkip={() => {}} />,
+    ));
+    await act(() => setup.renderOnce());
+    expect(setup.captureCharFrame()).toContain("Practice prompt");
+
+    await act(async () => setup.mockInput.typeText(" "));
+    await act(() => setup.renderOnce());
+
+    const pausedFrame = setup.captureCharFrame();
+    expect(pausedFrame).toContain("PAUSED");
+    expect(pausedFrame).not.toContain("Practice prompt");
+    expect(pausedFrame).not.toContain("saterminal :: practice");
+    expect(pausedFrame).not.toContain("space pause");
+  });
 });
+
+const question: Question = {
+  id: "practice-test",
+  sourceId: "practice-test",
+  difficulty: "E",
+  domain: "INI",
+  skill: "CID",
+  prompt: "Practice prompt",
+  choices: [
+    { key: "A", content: "First answer" },
+    { key: "B", content: "Second answer" },
+  ],
+  correctAnswers: ["A"],
+};
 
 function InputFixture() {
   const [selected, setSelected] = useState(0);

@@ -73,6 +73,7 @@ export function PracticeScreen({ question, onAnswer, onSkip }: PracticeScreenPro
 
   useInput((input, key) => {
     if (input === " ") setPaused((value) => !value);
+    else if (paused) return;
     else if (input === "t") setTimerVisible((value) => !value);
     else if (unsupported && input === "o") openQuestionPage(question);
     else if (unsupported && (input === "n" || input === "x" || key.return)) onSkip();
@@ -97,10 +98,16 @@ export function PracticeScreen({ question, onAnswer, onSkip }: PracticeScreenPro
     }
   });
 
+  if (paused) {
+    return (
+      <Box width="100%" height="100%" alignItems="center" justifyContent="center">
+        <Text bold>PAUSED</Text>
+      </Box>
+    );
+  }
+
   const timer = timerVisible ? (
-    <Text bold color={paused ? "yellow" : "cyan"}>
-      {formatDuration(elapsed)}{paused ? "  PAUSED" : ""}
-    </Text>
+    <Text bold color="cyan">{formatDuration(elapsed)}</Text>
   ) : <Text color="gray">timer hidden</Text>;
 
   const footer = unsupported
