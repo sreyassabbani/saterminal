@@ -285,7 +285,7 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
   } else if (view === "history") {
     content = <HistoryScreen attempts={[...attempts.values()]} notice={notice} onOpen={(attempt) => void openAttempt(attempt)} />;
   } else if (view === "summary") {
-    content = <SummaryScreen attempts={attempts.values()} events={events} />;
+    content = <SummaryScreen attempts={[...attempts.values()]} events={events} onOpen={(attempt) => void openAttempt(attempt)} />;
   } else if (view === "detail" && detail) {
     content = (
       <DetailScreen

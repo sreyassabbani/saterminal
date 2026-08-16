@@ -13,12 +13,14 @@ export function HistoryScreen({ attempts, notice, onOpen }: { attempts: readonly
   useInput((input, key) => {
     if (key.upArrow || input === "k") setSelected((value) => Math.max(0, value - 1));
     else if (key.downArrow || input === "j") setSelected((value) => Math.min(rows.length - 1, value + 1));
+    else if (key.ctrlU) setSelected((value) => Math.max(0, value - Math.max(1, Math.floor(visible / 2))));
+    else if (key.ctrlD) setSelected((value) => Math.min(rows.length - 1, value + Math.max(1, Math.floor(visible / 2))));
     else if (key.return && rows[selected]) onOpen(rows[selected]);
   });
   const visible = Math.max(5, height - 7);
   const start = Math.max(0, Math.min(selected - visible + 1, rows.length - visible));
   return (
-    <Screen title="history" detail={`${rows.length} answered`} footer="j/k move · enter details">
+    <Screen title="history" detail={`${rows.length} answered`} footer="j/k move · ctrl-u/d page · enter details">
       {notice ? <Text color="yellow">{notice}</Text> : null}
       {rows.length ? <Text color="gray">  question   result     skill  answered</Text> : <Text color="gray">No attempts yet.</Text>}
       <Box flexDirection="column">

@@ -9,7 +9,9 @@ import type { Question } from "@/questions/question.ts";
 import { Box, Text } from "@/tui/components/primitives.tsx";
 import { useInput } from "@/tui/hooks/use-input.ts";
 import { FocusScreen } from "@/tui/screens/focus.tsx";
+import { HistoryScreen } from "@/tui/screens/history.tsx";
 import { PracticeScreen } from "@/tui/screens/practice.tsx";
+import { SummaryScreen } from "@/tui/screens/summary.tsx";
 
 const renderers: TestRenderer[] = [];
 
@@ -115,6 +117,51 @@ describe("tui", () => {
     await act(async () => setup.mockInput.typeText("x"));
     await act(() => setup.renderOnce());
     expect(answerAttributes(setup, "First answer")).toBe(TextAttributes.BOLD);
+  });
+
+  test("opens an answered question from the selected stats day", async () => {
+    const setup = await createTestRenderer({ width: 100, height: 30 });
+    renderers.push(setup.renderer);
+    const answeredAt = new Date().toISOString();
+    const attempt = { questionId: "today", outcome: "correct" as const, answeredAt, durationSeconds: 42, skill: "CID" as const };
+    const event = { questionId: "today", correct: true, answeredAt, durationSeconds: 42, difficulty: "E" as const, domain: "INI" as const, skill: "CID" as const };
+    let opened: string | undefined;
+
+    act(() => {
+      createRoot(setup.renderer).render(
+        <SummaryScreen attempts={[attempt]} events={[event]} onOpen={(value) => { opened = value.questionId; }} />,
+      );
+    });
+    await act(() => setup.renderOnce());
+    expect(setup.captureCharFrame()).toContain("1 answered");
+    expect(setup.captureCharFrame()).toContain("Selected day");
+
+    await act(() => setup.mockInput.pressTab());
+    await act(() => setup.mockInput.pressEnter());
+    expect(opened).toBe("today");
+  });
+
+  test("pages through history with ctrl-u and ctrl-d", async () => {
+    const setup = await createTestRenderer({ width: 60, height: 12 });
+    renderers.push(setup.renderer);
+    const attempts = Array.from({ length: 12 }, (_, index) => ({
+      questionId: `q${index}`,
+      outcome: "correct" as const,
+      answeredAt: new Date(2026, 0, index + 1).toISOString(),
+      durationSeconds: 0,
+    }));
+
+    act(() => createRoot(setup.renderer).render(<HistoryScreen attempts={attempts} onOpen={() => {}} />));
+    await act(() => setup.renderOnce());
+    expect(setup.captureCharFrame()).toContain("> q11");
+
+    act(() => setup.mockInput.pressKey("d", { ctrl: true }));
+    await act(() => setup.renderOnce());
+    expect(setup.captureCharFrame()).toContain("> q9");
+
+    act(() => setup.mockInput.pressKey("u", { ctrl: true }));
+    await act(() => setup.renderOnce());
+    expect(setup.captureCharFrame()).toContain("> q11");
   });
 });
 
