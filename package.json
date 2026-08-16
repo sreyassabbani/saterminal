@@ -32,8 +32,8 @@
     "saterminal-linux-arm64-musl": "0.6.12",
     "saterminal-linux-x64": "0.6.12",
     "saterminal-linux-x64-musl": "0.6.12",
-    "saterminal-win32-arm64": "0.6.12",
-    "saterminal-win32-x64": "0.6.12"
+    "saterminal-windows-arm64": "0.6.12",
+    "saterminal-windows-x64": "0.6.12"
   },
   "devDependencies": {
     "@opentui/core": "0.4.5",

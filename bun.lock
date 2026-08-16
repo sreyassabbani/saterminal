@@ -21,47 +21,47 @@
         "zod": "4",
       },
       "optionalDependencies": {
-        "saterminal-darwin-arm64": "0.6.10",
-        "saterminal-darwin-x64": "0.6.10",
-        "saterminal-linux-arm64": "0.6.10",
-        "saterminal-linux-arm64-musl": "0.6.10",
-        "saterminal-linux-x64": "0.6.10",
-        "saterminal-linux-x64-musl": "0.6.10",
-        "saterminal-win32-arm64": "0.6.10",
-        "saterminal-win32-x64": "0.6.10",
+        "saterminal-darwin-arm64": "0.6.12",
+        "saterminal-darwin-x64": "0.6.12",
+        "saterminal-linux-arm64": "0.6.12",
+        "saterminal-linux-arm64-musl": "0.6.12",
+        "saterminal-linux-x64": "0.6.12",
+        "saterminal-linux-x64-musl": "0.6.12",
+        "saterminal-windows-arm64": "0.6.12",
+        "saterminal-windows-x64": "0.6.12",
       },
     },
     "packages/saterminal-darwin-arm64": {
       "name": "saterminal-darwin-arm64",
-      "version": "0.6.10",
+      "version": "0.6.12",
     },
     "packages/saterminal-darwin-x64": {
       "name": "saterminal-darwin-x64",
-      "version": "0.6.10",
+      "version": "0.6.12",
     },
     "packages/saterminal-linux-arm64": {
       "name": "saterminal-linux-arm64",
-      "version": "0.6.10",
+      "version": "0.6.12",
     },
     "packages/saterminal-linux-arm64-musl": {
       "name": "saterminal-linux-arm64-musl",
-      "version": "0.6.10",
+      "version": "0.6.12",
     },
     "packages/saterminal-linux-x64": {
       "name": "saterminal-linux-x64",
-      "version": "0.6.10",
+      "version": "0.6.12",
     },
     "packages/saterminal-linux-x64-musl": {
       "name": "saterminal-linux-x64-musl",
-      "version": "0.6.10",
+      "version": "0.6.12",
     },
-    "packages/saterminal-win32-arm64": {
-      "name": "saterminal-win32-arm64",
-      "version": "0.6.10",
+    "packages/saterminal-windows-arm64": {
+      "name": "saterminal-windows-arm64",
+      "version": "0.6.12",
     },
-    "packages/saterminal-win32-x64": {
-      "name": "saterminal-win32-x64",
-      "version": "0.6.10",
+    "packages/saterminal-windows-x64": {
+      "name": "saterminal-windows-x64",
+      "version": "0.6.12",
     },
   },
   "packages": {
@@ -195,9 +195,9 @@
 
     "saterminal-linux-x64-musl": ["saterminal-linux-x64-musl@workspace:packages/saterminal-linux-x64-musl"],
 
-    "saterminal-win32-arm64": ["saterminal-win32-arm64@workspace:packages/saterminal-win32-arm64"],
+    "saterminal-windows-arm64": ["saterminal-windows-arm64@workspace:packages/saterminal-windows-arm64"],
 
-    "saterminal-win32-x64": ["saterminal-win32-x64@workspace:packages/saterminal-win32-x64"],
+    "saterminal-windows-x64": ["saterminal-windows-x64@workspace:packages/saterminal-windows-x64"],
 
     "scheduler": ["scheduler@0.27.0", "", {}, "sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q=="],
 

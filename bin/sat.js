@@ -30,8 +30,8 @@ function resolvePlatformPackage() {
   const key = `${process.platform}-${process.arch}`;
   if (key === "darwin-arm64") return "saterminal-darwin-arm64";
   if (key === "darwin-x64") return "saterminal-darwin-x64";
-  if (key === "win32-arm64") return "saterminal-win32-arm64";
-  if (key === "win32-x64") return "saterminal-win32-x64";
+  if (key === "win32-arm64") return "saterminal-windows-arm64";
+  if (key === "win32-x64") return "saterminal-windows-x64";
   if (key === "linux-arm64") return `saterminal-linux-arm64${usesMusl() ? "-musl" : ""}`;
   if (key === "linux-x64") return `saterminal-linux-x64${usesMusl() ? "-musl" : ""}`;
   return undefined;

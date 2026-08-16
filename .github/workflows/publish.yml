@@ -81,12 +81,12 @@ jobs:
             os: linux
             cpu: x64
             binary: sat
-          - package: saterminal-win32-arm64
+          - package: saterminal-windows-arm64
             target: bun-windows-arm64
             os: win32
             cpu: arm64
             binary: sat.exe
-          - package: saterminal-win32-x64
+          - package: saterminal-windows-x64
             target: bun-windows-x64-baseline
             os: win32
             cpu: x64
@@ -164,8 +164,8 @@ jobs:
           - saterminal-linux-arm64-musl
           - saterminal-linux-x64
           - saterminal-linux-x64-musl
-          - saterminal-win32-arm64
-          - saterminal-win32-x64
+          - saterminal-windows-arm64
+          - saterminal-windows-x64
 
     steps:
       - name: Set up Node.js

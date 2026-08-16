@@ -1,5 +1,5 @@
 {
-  "name": "saterminal-win32-x64",
+  "name": "saterminal-windows-arm64",
   "version": "0.6.12",
   "license": "MIT",
   "repository": {
@@ -10,7 +10,7 @@
     "win32"
   ],
   "cpu": [
-    "x64"
+    "arm64"
   ],
   "preferUnplugged": true,
   "files": [
