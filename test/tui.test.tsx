@@ -126,19 +126,24 @@ describe("tui", () => {
     const attempt = { questionId: "today", outcome: "correct" as const, answeredAt, durationSeconds: 42, skill: "CID" as const };
     const event = { questionId: "today", correct: true, answeredAt, durationSeconds: 42, difficulty: "E" as const, domain: "INI" as const, skill: "CID" as const };
     let opened: string | undefined;
+    let returned = false;
 
     act(() => {
       createRoot(setup.renderer).render(
-        <SummaryScreen attempts={[attempt]} events={[event]} onOpen={(value) => { opened = value.questionId; }} />,
+        <SummaryScreen attempts={[attempt]} events={[event]} onOpen={(value) => { opened = value.questionId; }} onBack={() => { returned = true; }} />,
       );
     });
     await act(() => setup.renderOnce());
     expect(setup.captureCharFrame()).toContain("1 answered");
-    expect(setup.captureCharFrame()).toContain("Selected day");
+    expect(setup.captureCharFrame()).toContain("Today");
 
+    await act(() => setup.mockInput.pressTab());
     await act(() => setup.mockInput.pressTab());
     await act(() => setup.mockInput.pressEnter());
     expect(opened).toBe("today");
+
+    await act(async () => setup.mockInput.typeText("m"));
+    expect(returned).toBe(true);
   });
 
   test("pages through history with ctrl-u and ctrl-d", async () => {

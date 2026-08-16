@@ -1,22 +1,23 @@
 import { useMemo, useState } from "react";
 import { activity, type ActivityDay } from "@/progress/activity.ts";
 import type { Attempt, AttemptEvent } from "@/progress/attempt.ts";
-import { progressStatistics, type ProgressStatistics } from "@/progress/statistics.ts";
+import { progressStatistics } from "@/progress/statistics.ts";
 import { PaneTitle, Screen } from "@/tui/components/chrome.tsx";
-import { Box, Text, type TuiColor } from "@/tui/components/primitives.tsx";
+import { Box, Text, type ReactNode, type TuiColor } from "@/tui/components/primitives.tsx";
 import { useInput } from "@/tui/hooks/use-input.ts";
 import { useTerminalSize } from "@/tui/hooks/use-terminal-size.ts";
 
-type SummaryPane = "activity" | "day";
+type SummaryPane = "overview" | "heatmap" | "day";
 
-export function SummaryScreen({ attempts, events, onOpen }: { attempts: readonly Attempt[]; events: readonly AttemptEvent[]; onOpen: (attempt: Attempt) => void }) {
+export function SummaryScreen({ attempts, events, onOpen, onBack }: { attempts: readonly Attempt[]; events: readonly AttemptEvent[]; onOpen: (attempt: Attempt) => void; onBack: () => void }) {
   const values = attempts;
   const stats = progressStatistics(values);
   const currentActivity = activity(events);
   const { width, height } = useTerminalSize();
   const sideBySide = width >= 96;
-  const [activePane, setActivePane] = useState<SummaryPane>("activity");
+  const [activePane, setActivePane] = useState<SummaryPane>("overview");
   const [selectedDay, setSelectedDay] = useState(() => currentActivity.days.length - 1);
+  const [selectedExplicitly, setSelectedExplicitly] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState(0);
   const selected = currentActivity.days[selectedDay];
   const attemptsById = useMemo(() => new Map(values.map((attempt) => [attempt.questionId, attempt])), [values]);
@@ -28,30 +29,33 @@ export function SummaryScreen({ attempts, events, onOpen }: { attempts: readonly
   const visibleAnswers = Math.max(3, height - 14);
 
   useInput((input, key) => {
-    if (key.tab && sideBySide) {
-      setActivePane((pane) => pane === "activity" ? "day" : "activity");
+    if (key.escape || input === "m") {
+      onBack();
       return true;
     }
-    if (activePane === "activity") {
+    if (key.tab) {
+      setActivePane((pane) => nextPane(pane, sideBySide));
+      return true;
+    }
+    if (activePane === "heatmap") {
       if (key.upArrow || input === "k") { moveDay(-1); return true; }
       if (key.downArrow || input === "j") { moveDay(1); return true; }
       if (key.leftArrow || input === "h") { moveDay(-7); return true; }
       if (key.rightArrow || input === "l") { moveDay(7); return true; }
-    } else {
+    } else if (activePane === "day") {
       if (key.upArrow || input === "k") { setSelectedAnswer((value) => Math.max(0, value - 1)); return true; }
       if (key.downArrow || input === "j") { setSelectedAnswer((value) => Math.min(dayAttempts.length - 1, value + 1)); return true; }
-      if (key.leftArrow || input === "h") { moveDay(-7); return true; }
-      if (key.rightArrow || input === "l") { moveDay(7); return true; }
       if (key.return && dayAttempts[selectedAnswer]) { onOpen(dayAttempts[selectedAnswer]); return true; }
     }
 
     function moveDay(distance: number) {
       setSelectedDay((value) => Math.max(0, Math.min(currentActivity.days.length - 1, value + distance)));
+      setSelectedExplicitly(true);
       setSelectedAnswer(0);
     }
   });
 
-  const dashboard = (
+  const overview = (
     <Box flexDirection="column">
       <Text>
         <Text bold>{stats.answered}</Text><Text color="gray"> answered  ·  </Text>
@@ -64,31 +68,61 @@ export function SummaryScreen({ attempts, events, onOpen }: { attempts: readonly
         <Outcome label="incorrect" value={stats.incorrect} total={stats.answered} color="red" />
         <Outcome label="corrected" value={stats.corrected} total={stats.answered} color="yellow" />
       </Box>
-      <Text marginTop={1} bold>activity <Text color="green">{currentActivity.activeDays} days</Text><Text color="gray">  ·  </Text><Text color="cyan">{currentActivity.todayCount} today</Text></Text>
-      <ActivityHeatmap days={currentActivity.days} selected={selectedDay} />
     </Box>
   );
 
-  const footer = sideBySide
-    ? "tab pane · hjkl move · enter details"
-    : "hjkl move selected day";
+  const footer = activePane === "heatmap"
+    ? "hjkl move day · tab next section · esc/m home"
+    : activePane === "day"
+      ? "j/k move question · enter details · tab next section · esc/m home"
+      : "tab heatmap · esc/m home";
+  const dayTitle = selectedExplicitly && selected ? longDate(selected.date) : "Today";
 
   return (
-    <Screen title="stats" detail={`${stats.mastered}/${stats.answered} mastered`} footer={footer}>
+    <Screen title="stats" detail={`${stats.mastered}/${stats.answered} mastered`} footer={footer} globalNavigation={false}>
       {sideBySide ? (
-        <Box flexDirection="row" gap={3}>
-          <Box width={Math.floor((width - 3) / 2)} flexDirection="column">
-            <PaneTitle active={activePane === "activity"}>Activity</PaneTitle>
-            {dashboard}
+        <Box flexDirection="row" gap={4}>
+          <Box width={Math.floor((width - 4) / 2)} flexDirection="column" gap={1}>
+            <StatsPanel>
+              <PaneTitle active={activePane === "overview"}>Overview</PaneTitle>
+              {overview}
+            </StatsPanel>
+            <StatsPanel>
+              <PaneTitle active={activePane === "heatmap"}>Activity</PaneTitle>
+              <Text color="gray">{currentActivity.activeDays} active days  ·  {currentActivity.todayCount} today</Text>
+              <ActivityHeatmap days={currentActivity.days} selected={selectedDay} />
+            </StatsPanel>
           </Box>
-          <Box width={Math.floor((width - 3) / 2)} flexDirection="column">
-            <PaneTitle active={activePane === "day"}>Selected day</PaneTitle>
+          <StatsPanel width={Math.floor((width - 4) / 2)}>
+            <PaneTitle active={activePane === "day"}>{dayTitle}</PaneTitle>
             <DayAttempts day={selected} attempts={dayAttempts} selected={selectedAnswer} height={visibleAnswers} />
-          </Box>
+          </StatsPanel>
         </Box>
-      ) : dashboard}
+      ) : (
+        <Box flexDirection="column" gap={1}>
+          <StatsPanel>
+            <PaneTitle active={activePane === "overview"}>Overview</PaneTitle>
+            {overview}
+          </StatsPanel>
+          <StatsPanel>
+            <PaneTitle active={activePane === "heatmap"}>Activity</PaneTitle>
+            <Text color="gray">{currentActivity.activeDays} active days  ·  {currentActivity.todayCount} today</Text>
+            <ActivityHeatmap days={currentActivity.days} selected={selectedDay} />
+          </StatsPanel>
+        </Box>
+      )}
     </Screen>
   );
+}
+
+function StatsPanel({ children, width }: { children: ReactNode; width?: number }) {
+  return <Box width={width} flexDirection="column" backgroundColor="#111827" paddingLeft={1} paddingRight={1} paddingTop={1} paddingBottom={1}>{children}</Box>;
+}
+
+function nextPane(current: SummaryPane, sideBySide: boolean): SummaryPane {
+  if (current === "overview") return "heatmap";
+  if (current === "heatmap" && sideBySide) return "day";
+  return "overview";
 }
 
 function Outcome({ label, value, total, color }: { label: string; value: number; total: number; color: TuiColor }) {

@@ -165,7 +165,7 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
     if (input === "q") exit();
     else if (input === "m" && view !== "setup") setView("home");
     else if (view !== "setup" && view !== "home" && view !== "preferences" && input === "f") setView("focus");
-    else if (view !== "setup" && view !== "home" && view !== "preferences" && input === "h") setView("history");
+    else if (view !== "setup" && view !== "home" && view !== "preferences" && view !== "summary" && input === "h") setView("history");
     else if (view !== "setup" && view !== "home" && view !== "preferences" && input === "s") setView("summary");
     else if (view !== "setup" && view !== "home" && view !== "preferences" && input === "p") {
       if (question && view !== "result") setView("practice");
@@ -285,7 +285,7 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
   } else if (view === "history") {
     content = <HistoryScreen attempts={[...attempts.values()]} notice={notice} onOpen={(attempt) => void openAttempt(attempt)} />;
   } else if (view === "summary") {
-    content = <SummaryScreen attempts={[...attempts.values()]} events={events} onOpen={(attempt) => void openAttempt(attempt)} />;
+    content = <SummaryScreen attempts={[...attempts.values()]} events={events} onOpen={(attempt) => void openAttempt(attempt)} onBack={() => setView("home")} />;
   } else if (view === "detail" && detail) {
     content = (
       <DetailScreen
