@@ -1,4 +1,5 @@
 import { ansi, duration, meter, paint, percent, table, type FormatSettings } from "@/cli/reports/terminal-format.ts";
+import { accuracyLevel } from "@/progress/accuracy-level.ts";
 import type { Weakness } from "@/progress/weaknesses.ts";
 
 export function formatWeaknesses(rows: Weakness[], settings: FormatSettings): string {
@@ -32,5 +33,5 @@ function skillName(row: Weakness): string {
 }
 
 function accuracyColor(value: number): string {
-  return value >= 0.9 ? ansi.green : value >= 0.75 ? ansi.yellow : ansi.red;
+  return ({ strong: ansi.green, fair: ansi.yellow, weak: ansi.red } as const)[accuracyLevel(value)];
 }

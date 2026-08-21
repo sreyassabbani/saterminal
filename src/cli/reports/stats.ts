@@ -1,5 +1,6 @@
 import { ansi, duration, meter, paint, percent, table, type FormatSettings } from "@/cli/reports/terminal-format.ts";
 import type { Activity } from "@/progress/activity.ts";
+import { accuracyLevel } from "@/progress/accuracy-level.ts";
 import type { ProgressStatistics } from "@/progress/statistics.ts";
 
 export function formatStats(stats: ProgressStatistics, activity: Activity, settings: FormatSettings): string {
@@ -62,5 +63,5 @@ function activityCell(count: number, settings: FormatSettings): string {
 }
 
 function accuracyColor(value: number): string {
-  return value >= 0.8 ? ansi.green : value >= 0.6 ? ansi.yellow : ansi.red;
+  return ({ strong: ansi.green, fair: ansi.yellow, weak: ansi.red } as const)[accuracyLevel(value)];
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Preferences } from "@/preferences/index.ts";
 import type { Activity } from "@/progress/activity.ts";
+import { accuracyLevel } from "@/progress/accuracy-level.ts";
 import type { ProgressStatistics } from "@/progress/statistics.ts";
 import type { Focus } from "@/questions/focus.ts";
 import { Screen } from "@/tui/components/chrome.tsx";
@@ -107,7 +108,5 @@ function homeSections(
 
 function accuracyColor(value: number, answered: number): "gray" | "red" | "yellow" | "green" {
   if (!answered) return "gray";
-  if (value >= 0.8) return "green";
-  if (value >= 0.6) return "yellow";
-  return "red";
+  return ({ strong: "green", fair: "yellow", weak: "red" } as const)[accuracyLevel(value)];
 }
