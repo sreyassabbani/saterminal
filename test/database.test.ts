@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Database } from "bun:sqlite";
-import { openDatabase } from "@/database/index.ts";
+import { closeAllDatabases, closeDatabase, usingDatabase } from "@/database/index.ts";
 import { loadFocus, saveFocus } from "@/database/focus-repository.ts";
 import { ensureLocalData } from "@/local-data/setup.ts";
 import { loadAttemptEvents, loadAttempts, recordAnswer } from "@/database/progress-repository.ts";
@@ -11,7 +11,10 @@ import { createAnswerRecord } from "@/progress/attempt.ts";
 import type { Question } from "@/questions/question.ts";
 
 const directories: string[] = [];
-afterEach(() => { while (directories.length) rmSync(directories.pop()!, { recursive: true, force: true }); });
+afterEach(() => {
+  closeAllDatabases();
+  while (directories.length) rmSync(directories.pop()!, { recursive: true, force: true });
+});
 
 function path(): string {
   const directory = mkdtempSync(join(tmpdir(), "saterminal-test-"));
@@ -51,9 +54,10 @@ describe("database", () => {
 
   test("rolls back the event when the latest-attempt write fails", () => {
     const databasePath = path();
-    const database = openDatabase(databasePath);
-    database.exec("create trigger reject_attempt before insert on attempts begin select raise(abort, 'rejected'); end;");
-    database.close();
+    usingDatabase(databasePath, (database) => {
+      database.exec("create trigger reject_attempt before insert on attempts begin select raise(abort, 'rejected'); end;");
+    });
+    closeDatabase(databasePath);
 
     expect(() => recordAnswer(createAnswerRecord(undefined, question, "A"), databasePath)).toThrow("rejected");
     expect(loadAttemptEvents(databasePath)).toEqual([]);

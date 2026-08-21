@@ -2,7 +2,7 @@ import type { Database } from "bun:sqlite";
 import type { Difficulty, DomainCode, SkillCode } from "@/questions/question.ts";
 import type { AnswerRecord, Attempt, AttemptEvent, Outcome } from "@/progress/attempt.ts";
 import { databasePath } from "@/local-data/paths.ts";
-import { openDatabase } from "@/database/index.ts";
+import { usingDatabase } from "@/database/index.ts";
 
 export function loadAttempts(path = databasePath): Map<string, Attempt> {
   return usingDatabase(path, (database) => {
@@ -80,13 +80,4 @@ function readAttempt(row: AttemptRow): Attempt {
 function readOutcome(value: string): Outcome {
   if (value === "correct" || value === "incorrect" || value === "corrected") return value;
   throw new Error(`Invalid attempt outcome in database: ${value}`);
-}
-
-function usingDatabase<T>(path: string, work: (database: Database) => T): T {
-  const database = openDatabase(path);
-  try {
-    return work(database);
-  } finally {
-    database.close();
-  }
 }
