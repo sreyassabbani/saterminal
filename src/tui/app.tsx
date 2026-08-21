@@ -165,14 +165,15 @@ function StudyShell({ initialDestination }: { initialDestination: Destination })
 
   useInput((input) => {
     if (input === "q") exit();
-    else if (view === "practice") {
+    else if (view === "practice" || view === "result") {
       if (input === "m") setView("home");
-    } else if (input === "m" && view !== "setup") setView("home");
+    } else if (view === "error") return;
+    else if (input === "m" && view !== "setup") setView("home");
     else if (view !== "setup" && view !== "home" && view !== "preferences" && input === "f") setView("focus");
     else if (view !== "setup" && view !== "home" && view !== "preferences" && view !== "summary" && input === "h") setView("history");
     else if (view !== "setup" && view !== "home" && view !== "preferences" && input === "s") setView("summary");
     else if (view !== "setup" && view !== "home" && view !== "preferences" && input === "p") {
-      if (question && view !== "result") setView("practice");
+      if (question) setView("practice");
       else void showNextQuestion(unansweredQuestions());
     }
   });

@@ -123,6 +123,23 @@ async function main(): Promise<ScenarioResult> {
       frames.afterNext = await waitUntil((frame) => frame.includes("Review queue complete."), "the exhausted review notice");
       return { ...frames, questionId: question.id };
     }
+    case "result-hotkeys": {
+      const question = await prepareData(true);
+      const rightKey = seedMissedAttempt(question);
+      mount(<ReviewSession />);
+      frames.practice = await waitUntil((frame) => frame.includes("saterminal :: practice"), "review to open practice");
+      await type(rightKey.toLowerCase());
+      await pressEnter();
+      frames.result = await waitUntil((frame) => frame.includes("saterminal :: answer"), "the result screen");
+      for (const key of ["p", "f", "h", "s"]) {
+        await type(key);
+        await settle();
+        frames[`after-${key}`] = capture();
+      }
+      await pressEnter();
+      frames.afterNext = await waitUntil((frame) => frame.includes("Review queue complete."), "the exhausted review notice");
+      return { ...frames, questionId: question.id };
+    }
     case "error": {
       await ensureLocalData();
       await Bun.write(preferencesPath, "{ broken json");

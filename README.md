@@ -103,7 +103,7 @@ The footer always shows the keys available on the current screen. The common one
 | `[` / `]`, Page Up/Down | Scroll the active question, answer, or explanation pane |
 | `t` | Show or hide the timer while actively answering |
 | `m` | Return to the study home |
-| `f` / `h` / `s` / `p` | Focus / history / summary / practice |
+| `f` / `h` / `s` / `p` | Focus / history / summary / practice, outside an active question or its result |
 | `q` | Quit |
 
 Questions containing HTML tables can be opened on Practice SAT with `o`; the rest of the practice flow remains local.

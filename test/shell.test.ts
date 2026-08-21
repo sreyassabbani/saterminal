@@ -71,6 +71,20 @@ describe("study shell", () => {
     expect(frames.homeAfterM).toContain("saterminal :: home");
   }, 60000);
 
+  test("keeps navigation keys off the result screen until dismissed", async () => {
+    const { frames } = await runScenario("result-hotkeys");
+
+    for (const key of ["p", "f", "h", "s"]) {
+      const frame = frames[`after-${key}`]!;
+      expect(frame).toContain("saterminal :: answer");
+      expect(frame).not.toContain("saterminal :: practice");
+      expect(frame).not.toContain("saterminal :: focus");
+      expect(frame).not.toContain("saterminal :: history");
+      expect(frame).not.toContain("saterminal :: stats");
+    }
+    expect(frames.afterNext).toContain("Review queue complete.");
+  }, 60000);
+
   test("answers a review question and returns home when the queue empties", async () => {
     const { frames, home } = await runScenario("answer-flow");
 
