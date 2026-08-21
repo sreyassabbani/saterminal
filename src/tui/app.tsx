@@ -163,7 +163,9 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
 
   useInput((input) => {
     if (input === "q") exit();
-    else if (input === "m" && view !== "setup") setView("home");
+    else if (view === "practice") {
+      if (input === "m") setView("home");
+    } else if (input === "m" && view !== "setup") setView("home");
     else if (view !== "setup" && view !== "home" && view !== "preferences" && input === "f") setView("focus");
     else if (view !== "setup" && view !== "home" && view !== "preferences" && view !== "summary" && input === "h") setView("history");
     else if (view !== "setup" && view !== "home" && view !== "preferences" && input === "s") setView("summary");
