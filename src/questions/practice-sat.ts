@@ -8,7 +8,13 @@ export function questionPageUrl(question: Question): string {
 }
 
 export function openQuestionPage(question: Question): void {
-  const command = process.platform === "darwin" ? "open" : process.platform === "win32" ? "start" : "xdg-open";
-  const child = spawn(command, [questionPageUrl(question)], { detached: true, stdio: "ignore" });
+  const url = questionPageUrl(question);
+  if (process.platform === "win32") {
+    const child = spawn("cmd", ["/c", "start", "", url], { detached: true, stdio: "ignore" });
+    child.unref();
+    return;
+  }
+  const command = process.platform === "darwin" ? "open" : "xdg-open";
+  const child = spawn(command, [url], { detached: true, stdio: "ignore" });
   child.unref();
 }
