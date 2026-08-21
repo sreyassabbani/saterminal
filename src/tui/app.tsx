@@ -43,43 +43,29 @@ type StudyRecords = {
   attempts: ReadonlyMap<string, Attempt>;
   events: readonly AttemptEvent[];
   reviewPreferences: ReviewPreferences;
+  focus: Focus;
 };
 
-type SessionEntry = (records: StudyRecords) => {
-  queue: QuestionQueue;
-  destination: "home" | "question";
-  emptyNotice?: string;
-};
+type Destination = HomeDestination | "home";
 
 const loadingFrames = ["◐", "◓", "◑", "◒"];
 
-const openStudyHome: SessionEntry = () => ({
-  queue: unansweredQuestions(),
-  destination: "home",
-});
-
-const beginReview: SessionEntry = ({ attempts, events, reviewPreferences }) => ({
-  queue: questionsToReview(attempts.values(), events, reviewPreferences),
-  destination: "question",
-  emptyNotice: `No questions are ready. Review requires ${reviewPreferences.minimumDays} days and ${reviewPreferences.minimumAnswersAfter} later answers.`,
-});
-
 export function PracticeSession() {
-  return <StudyShell enterSession={openStudyHome} />;
+  return <StudyShell initialDestination="home" />;
 }
 
 export function ReviewSession() {
-  return <StudyShell enterSession={beginReview} />;
+  return <StudyShell initialDestination="review" />;
 }
 
-function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
+function StudyShell({ initialDestination }: { initialDestination: Destination }) {
   const renderer = useRenderer();
   const exit = useCallback(() => renderer.destroy(), [renderer]);
   const terminal = useTerminalSize();
   const [view, setView] = useState<View>("loading");
   const [focus, setFocus] = useState<Focus>(defaultFocus);
-  const [attempts, setAttempts] = useState<Map<string, Attempt>>(() => new Map());
-  const [events, setEvents] = useState<AttemptEvent[]>([]);
+  const [attempts, setAttempts] = useState<ReadonlyMap<string, Attempt>>(() => new Map());
+  const [events, setEvents] = useState<readonly AttemptEvent[]>([]);
   const [preferences, setPreferences] = useState<Preferences>(() => structuredClone(defaultPreferences));
   const [bankSize, setBankSize] = useState(0);
   const [question, setQuestion] = useState<Question>();
@@ -112,49 +98,64 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
     }
   }, [attempts, focus, queue]);
 
+  const openDestination = async (destination: Destination, records: StudyRecords) => {
+    setNotice(undefined);
+    if (destination === "home") setView("home");
+    else if (destination === "focus") setView("focus");
+    else if (destination === "preferences") setView("preferences");
+    else if (destination === "stats") setView("summary");
+    else if (destination === "history") setView("history");
+    else if (destination === "practice") {
+      await showNextQuestion(unansweredQuestions(), records.attempts, records.focus);
+    } else if (destination === "review") {
+      const reviewQueue = questionsToReview(records.attempts.values(), records.events, records.reviewPreferences);
+      if (reviewQueue.kind === "review" && !reviewQueue.pendingIds.length) {
+        setNotice(`No missed questions are ready. Review requires ${records.reviewPreferences.minimumDays} days and ${records.reviewPreferences.minimumAnswersAfter} later answers.`);
+        setView("home");
+      } else {
+        await showNextQuestion(reviewQueue, records.attempts, records.focus);
+      }
+    } else {
+      const weakFocus = weakPracticeFocus(records.attempts.values(), records.focus);
+      if (!weakFocus) {
+        setNotice("Answer a few questions first; no weak skills are known yet.");
+        setView("home");
+      } else {
+        await showNextQuestion(unansweredQuestions(), records.attempts, weakFocus);
+      }
+    }
+  };
+
+  const currentRecords = (): StudyRecords => ({
+    attempts,
+    events,
+    reviewPreferences: preferences.review,
+    focus,
+  });
+
   const initialize = useCallback(async () => {
     setView("loading");
     try {
       await ensureLocalData();
-      const currentAttempts = loadAttempts();
-      const currentEvents = loadAttemptEvents();
-      const currentFocus = loadFocus();
       const currentPreferences = await loadPreferences();
+      const records: StudyRecords = {
+        attempts: loadAttempts(),
+        events: loadAttemptEvents(),
+        reviewPreferences: currentPreferences.review,
+        focus: loadFocus(),
+      };
       const bank = await loadQuestionBank();
-      setAttempts(currentAttempts);
-      setEvents(currentEvents);
-      setFocus(currentFocus);
+      setAttempts(records.attempts);
+      setEvents(records.events);
+      setFocus(records.focus);
       setPreferences(currentPreferences);
       setBankSize(bank.questions.length);
-      const entry = enterSession({
-        attempts: currentAttempts,
-        events: currentEvents,
-        reviewPreferences: currentPreferences.review,
-      });
-      setQueue(entry.queue);
-      if (entry.destination === "question") {
-        if (entry.queue.kind === "review" && !entry.queue.pendingIds.length) {
-          setNotice(entry.emptyNotice ?? "No questions are ready for review.");
-          setView("history");
-          return;
-        }
-        const first = await takeNextQuestion(entry.queue, currentAttempts, currentFocus);
-        setQueue(first.queue);
-        if (first.question) {
-          setQuestion(first.question);
-          setView("practice");
-        } else {
-          setNotice(emptyQueueMessage(first.queue));
-          setView("history");
-        }
-      } else {
-        setView("home");
-      }
+      await openDestination(initialDestination, records);
     } catch (cause) {
       setError(errorMessage(cause));
       setView("error");
     }
-  }, [enterSession]);
+  }, [initialDestination]);
 
   useEffect(() => {
     void dataDirectoryExists()
@@ -216,30 +217,8 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
     }
   };
 
-  const openHomeDestination = async (destination: HomeDestination) => {
-    setNotice(undefined);
-    if (destination === "focus") setView("focus");
-    else if (destination === "preferences") setView("preferences");
-    else if (destination === "stats") setView("summary");
-    else if (destination === "history") setView("history");
-    else if (destination === "practice") await showNextQuestion(unansweredQuestions());
-    else if (destination === "review") {
-      const reviewQueue = questionsToReview(attempts.values(), events, preferences.review);
-      if (reviewQueue.kind === "review" && !reviewQueue.pendingIds.length) {
-        setNotice("No missed questions are eligible for review yet.");
-        setView("home");
-      } else {
-        await showNextQuestion(reviewQueue);
-      }
-    } else {
-      const weakFocus = weakPracticeFocus(attempts.values(), focus);
-      if (!weakFocus) {
-        setNotice("Answer a few questions first; no weak skills are known yet.");
-        setView("home");
-      } else {
-        await showNextQuestion(unansweredQuestions(), attempts, weakFocus);
-      }
-    }
+  const openHomeDestination = (destination: HomeDestination) => {
+    void openDestination(destination, currentRecords());
   };
 
   const openAttempt = async (attempt: Attempt) => {
