@@ -46,7 +46,6 @@
     "node-html-parser": "^9.0.0",
     "p-limit": "^7.3.0",
     "react": "19.2.0",
-    "react-devtools-core": "7.0.1",
     "typescript": "^7.0.2",
     "wrap-ansi": "^9.0.2",
     "zod": "4"

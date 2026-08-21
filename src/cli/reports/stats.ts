@@ -4,6 +4,7 @@ import { accuracyLevel } from "@/progress/accuracy-level.ts";
 import type { ProgressStatistics } from "@/progress/statistics.ts";
 
 export function formatStats(stats: ProgressStatistics, activity: Activity, settings: FormatSettings): string {
+  // Machine-readable output exposes activity days as `heatmap` for report consumers.
   if (settings.mode === "json") return JSON.stringify({ ...stats, activity: { ...activity, heatmap: activity.days, days: undefined } });
   if (settings.mode === "plain") return table(["metric", "value"], [
     ["answered", stats.answered], ["correct", stats.correct], ["incorrect", stats.incorrect], ["corrected", stats.corrected],

@@ -3,4 +3,4 @@ benchmark-results
 dist
 packages/*/bin
 node_modules
-result
+result*
