@@ -1,6 +1,7 @@
 import { chmod, mkdir, rename } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import preferencesSchemaAsset from "./preferences.schema.json" with { type: "file" };
+import { errorMessage } from "@/errors.ts";
 import { preferencesPath } from "@/local-data/paths.ts";
 
 export const resultDetailLevels = ["brief", "standard", "detailed"] as const;
@@ -46,7 +47,7 @@ export async function loadPreferences(path = preferencesPath): Promise<Preferenc
   try {
     return parsePreferences(JSON.parse(source));
   } catch (error) {
-    throw new Error(`Invalid preferences at ${path}: ${message(error)}`);
+    throw new Error(`Invalid preferences at ${path}: ${errorMessage(error)}`);
   }
 }
 
@@ -124,8 +125,4 @@ function resultDetail(value: unknown, legacyTaxonomy: boolean | undefined): Resu
     throw new Error(`display.resultDetail must be one of: ${resultDetailLevels.join(", ")}`);
   }
   return value as ResultDetail;
-}
-
-function message(value: unknown): string {
-  return value instanceof Error ? value.message : String(value);
 }

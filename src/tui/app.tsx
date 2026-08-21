@@ -1,5 +1,6 @@
 import { useRenderer } from "@opentui/react";
 import { useCallback, useEffect, useState } from "react";
+import { errorMessage } from "@/errors.ts";
 import { loadFocus, saveFocus } from "@/database/focus-repository.ts";
 import { dataDirectoryExists } from "@/database/index.ts";
 import { loadAttemptEvents, loadAttempts } from "@/database/progress-repository.ts";
@@ -106,7 +107,7 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
       setResult(undefined);
       setView("practice");
     } catch (cause) {
-      setError(message(cause));
+      setError(errorMessage(cause));
       setView("error");
     }
   }, [attempts, focus, queue]);
@@ -150,7 +151,7 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
         setView("home");
       }
     } catch (cause) {
-      setError(message(cause));
+      setError(errorMessage(cause));
       setView("error");
     }
   }, [enterSession]);
@@ -158,7 +159,7 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
   useEffect(() => {
     void dataDirectoryExists()
       .then((exists) => { if (exists) void initialize(); else setView("setup"); })
-      .catch((cause) => { setError(message(cause)); setView("error"); });
+      .catch((cause) => { setError(errorMessage(cause)); setView("error"); });
   }, [initialize]);
 
   useInput((input) => {
@@ -185,7 +186,7 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
       setResult(answerResult);
       setView("result");
     } catch (cause) {
-      setError(message(cause));
+      setError(errorMessage(cause));
       setView("error");
     }
   };
@@ -197,7 +198,7 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
       setQuestion(undefined);
       setQueue(unansweredQuestions());
     } catch (cause) {
-      setError(message(cause));
+      setError(errorMessage(cause));
       setView("error");
     }
   };
@@ -210,7 +211,7 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
       setNotice("Preferences saved.");
       setView("home");
     } catch (cause) {
-      setError(message(cause));
+      setError(errorMessage(cause));
       setView("error");
     }
   };
@@ -253,7 +254,7 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
         setView("history");
       }
     } catch (cause) {
-      setError(message(cause));
+      setError(errorMessage(cause));
       setView("error");
     }
   };
@@ -329,8 +330,4 @@ function Loading() {
     return () => clearInterval(interval);
   }, []);
   return <Text color="cyan">{loadingFrames[frame % loadingFrames.length]} Loading local SAT data</Text>;
-}
-
-function message(value: unknown): string {
-  return value instanceof Error ? value.message : String(value);
 }
