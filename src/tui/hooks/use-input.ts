@@ -15,9 +15,9 @@ export type InputKey = {
   ctrlU: boolean;
 };
 
-export function useInput(handler: (input: string, key: InputKey) => void | boolean): void {
+export function useInput(handler: (input: string, key: InputKey) => void): void {
   useKeyboard((event) => {
-    const handled = handler(inputText(event), {
+    handler(inputText(event), {
       upArrow: event.name === "up",
       downArrow: event.name === "down",
       leftArrow: event.name === "left",
@@ -30,7 +30,6 @@ export function useInput(handler: (input: string, key: InputKey) => void | boole
       ctrlD: event.ctrl && event.name === "d",
       ctrlU: event.ctrl && event.name === "u",
     });
-    if (handled) event.stopPropagation();
   });
 }
 
