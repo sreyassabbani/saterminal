@@ -189,10 +189,15 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
   };
 
   const updateFocus = (next: Focus) => {
-    saveFocus(next);
-    setFocus(next);
-    setQuestion(undefined);
-    setQueue(unansweredQuestions());
+    try {
+      saveFocus(next);
+      setFocus(next);
+      setQuestion(undefined);
+      setQueue(unansweredQuestions());
+    } catch (cause) {
+      setError(message(cause));
+      setView("error");
+    }
   };
 
   const updatePreferences = async (next: Preferences) => {
@@ -236,13 +241,18 @@ function StudyShell({ enterSession }: { enterSession: SessionEntry }) {
 
   const openAttempt = async (attempt: Attempt) => {
     setView("loading");
-    const found = await findQuestion(attempt.questionId);
-    if (found) {
-      setDetail({ question: found, attempt });
-      setView("detail");
-    } else {
-      setNotice(`Question ${attempt.questionId} is no longer in the local bank.`);
-      setView("history");
+    try {
+      const found = await findQuestion(attempt.questionId);
+      if (found) {
+        setDetail({ question: found, attempt });
+        setView("detail");
+      } else {
+        setNotice(`Question ${attempt.questionId} is no longer in the local bank.`);
+        setView("history");
+      }
+    } catch (cause) {
+      setError(message(cause));
+      setView("error");
     }
   };
 
