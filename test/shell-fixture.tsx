@@ -1,6 +1,6 @@
 import { createTestRenderer } from "@opentui/core/testing";
 import { createRoot } from "@opentui/react";
-import { act, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { recordAnswer } from "@/database/progress-repository.ts";
 import { databasePath, preferencesPath } from "@/local-data/paths.ts";
 import { ensureLocalData } from "@/local-data/setup.ts";
@@ -11,9 +11,6 @@ import { hasHtmlTable } from "@/text/html.ts";
 import { errorMessage } from "@/errors.ts";
 import { createAnswerRecord } from "@/progress/attempt.ts";
 import { PracticeSession, ReviewSession } from "@/tui/app.tsx";
-
-// @ts-expect-error React uses this global to enforce test updates through act().
-globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 type FrameMap = Record<string, string>;
 type ScenarioResult = FrameMap & { questionId?: string };
@@ -26,21 +23,24 @@ async function main(): Promise<ScenarioResult> {
   const frames: FrameMap = {};
 
   const mount = (node: ReactNode) => {
-    act(() => root.render(node));
-  };
-  const type = async (text: string) => {
-    await act(async () => boot.mockInput.typeText(text));
-  };
-  const pressEnter = async () => {
-    await act(async () => boot.mockInput.pressEnter());
+    root.render(node);
   };
   const settle = async () => {
-    await act(async () => boot.renderOnce());
+    await boot.renderOnce();
+    await Bun.sleep(50);
   };
   const capture = () => boot.captureCharFrame();
+  const type = async (text: string) => {
+    boot.mockInput.typeText(text);
+    await settle();
+  };
+  const pressEnter = async () => {
+    boot.mockInput.pressEnter();
+    await settle();
+  };
 
-  const waitUntil = async (predicate: (frame: string) => boolean, label: string): Promise<string> => {
-    const deadline = Date.now() + 15000;
+  const waitUntil = async (predicate: (frame: string) => boolean, label: string, timeoutMs = 15000): Promise<string> => {
+    const deadline = Date.now() + timeoutMs;
     for (;;) {
       await settle();
       const frame = capture();
@@ -48,6 +48,19 @@ async function main(): Promise<ScenarioResult> {
       if (Date.now() > deadline) throw new Error(`timed out waiting for ${label}\n--- last frame ---\n${frame}`);
       await Bun.sleep(50);
     }
+  };
+
+  const selectChoice = async (key: string): Promise<void> => {
+    for (let attempt = 0; attempt < 6; attempt++) {
+      await type(key.toLowerCase());
+      try {
+        await waitUntil((frame) => frame.includes(`> ${key}.`), `the ${key} choice to become selected`, 400);
+        return;
+      } catch {
+        continue;
+      }
+    }
+    throw new Error(`could not select choice ${key}`);
   };
 
   const prepareData = async (zeroThresholds: boolean): Promise<Question> => {
@@ -116,7 +129,7 @@ async function main(): Promise<ScenarioResult> {
       const rightKey = seedMissedAttempt(question);
       mount(<ReviewSession />);
       frames.practice = await waitUntil((frame) => frame.includes("saterminal :: practice"), "review to open practice");
-      await type(rightKey.toLowerCase());
+      await selectChoice(rightKey);
       await pressEnter();
       frames.result = await waitUntil((frame) => frame.includes("saterminal :: answer"), "the result screen");
       await pressEnter();
@@ -128,7 +141,7 @@ async function main(): Promise<ScenarioResult> {
       const rightKey = seedMissedAttempt(question);
       mount(<ReviewSession />);
       frames.practice = await waitUntil((frame) => frame.includes("saterminal :: practice"), "review to open practice");
-      await type(rightKey.toLowerCase());
+      await selectChoice(rightKey);
       await pressEnter();
       frames.result = await waitUntil((frame) => frame.includes("saterminal :: answer"), "the result screen");
       for (const key of ["p", "f", "h", "s"]) {
