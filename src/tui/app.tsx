@@ -163,17 +163,22 @@ function StudyShell({ initialDestination }: { initialDestination: Destination })
       .catch((cause) => { setError(errorMessage(cause)); setView("error"); });
   }, [initialize]);
 
+  const navigate = useCallback((next: View) => {
+    setNotice(undefined);
+    setView(next);
+  }, []);
+
   useInput((input) => {
     if (input === "q") exit();
     else if (view === "practice" || view === "result") {
-      if (input === "m") setView("home");
-    } else if (view === "error") return;
-    else if (input === "m" && view !== "setup") setView("home");
-    else if (view !== "setup" && view !== "home" && view !== "preferences" && input === "f") setView("focus");
-    else if (view !== "setup" && view !== "home" && view !== "preferences" && view !== "summary" && input === "h") setView("history");
-    else if (view !== "setup" && view !== "home" && view !== "preferences" && input === "s") setView("summary");
-    else if (view !== "setup" && view !== "home" && view !== "preferences" && input === "p") {
-      if (question) setView("practice");
+      if (input === "m") navigate("home");
+    } else if (view === "error" || view === "loading" || view === "setup") return;
+    else if (input === "m") navigate("home");
+    else if (view !== "home" && view !== "preferences" && input === "f") navigate("focus");
+    else if (view !== "home" && view !== "preferences" && view !== "summary" && input === "h") navigate("history");
+    else if (view !== "home" && view !== "preferences" && input === "s") navigate("summary");
+    else if (view !== "home" && view !== "preferences" && input === "p") {
+      if (question) navigate("practice");
       else void showNextQuestion(unansweredQuestions());
     }
   });
