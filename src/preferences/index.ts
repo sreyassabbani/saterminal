@@ -3,10 +3,23 @@ import { basename, dirname, join } from "node:path";
 import preferencesSchemaAsset from "./preferences.schema.json" with { type: "file" };
 import { errorMessage } from "@/errors.ts";
 import { preferencesPath } from "@/local-data/paths.ts";
+import { z } from "zod";
 
 export const resultDetailLevels = ["brief", "standard", "detailed"] as const;
 export type ResultDetail = typeof resultDetailLevels[number];
 export const bundledPreferencesSchemaPath = preferencesSchemaAsset as unknown as string;
+
+const preferencesSchema = z.strictObject({
+  $schema: z.string().optional(),
+  review: z.strictObject({
+    minimumDays: z.number().int().nonnegative().optional(),
+    minimumAnswersAfter: z.number().int().nonnegative().optional(),
+  }).optional(),
+  display: z.strictObject({
+    resultDetail: z.enum(resultDetailLevels).optional(),
+    showTaxonomy: z.boolean().optional(),
+  }).optional(),
+});
 
 export type ReviewPreferences = {
   minimumDays: number;
@@ -63,23 +76,32 @@ export async function savePreferences(preferences: Preferences, path = preferenc
 }
 
 export function parsePreferences(value: unknown): Preferences {
-  const root = record(value, "preferences");
-  knownKeys(root, ["$schema", "review", "display"], "preferences");
-  if (root.$schema !== undefined && typeof root.$schema !== "string") throw new Error("$schema must be a string");
-  const review = root.review === undefined ? {} : record(root.review, "review");
-  knownKeys(review, ["minimumDays", "minimumAnswersAfter"], "review");
-  const display = root.display === undefined ? {} : record(root.display, "display");
-  knownKeys(display, ["resultDetail", "showTaxonomy"], "display");
-  const legacyTaxonomy = optionalBoolean(display.showTaxonomy, "display.showTaxonomy");
+  const parsed = preferencesSchema.safeParse(value);
+  if (!parsed.success) throw new Error(describePreferencesIssue(parsed.error.issues[0]!));
+  const { review, display } = parsed.data;
+  const legacyTaxonomy = display?.showTaxonomy;
   return {
     review: {
-      minimumDays: nonNegativeInteger(review.minimumDays, "review.minimumDays", defaultPreferences.review.minimumDays),
-      minimumAnswersAfter: nonNegativeInteger(review.minimumAnswersAfter, "review.minimumAnswersAfter", defaultPreferences.review.minimumAnswersAfter),
+      minimumDays: review?.minimumDays ?? defaultPreferences.review.minimumDays,
+      minimumAnswersAfter: review?.minimumAnswersAfter ?? defaultPreferences.review.minimumAnswersAfter,
     },
     display: {
-      resultDetail: resultDetail(display.resultDetail, legacyTaxonomy),
+      resultDetail: display?.resultDetail
+        ?? (legacyTaxonomy !== undefined ? (legacyTaxonomy ? "detailed" : "standard") : defaultPreferences.display.resultDetail),
     },
   };
+}
+
+function describePreferencesIssue(issue: z.core.$ZodIssue): string {
+  const field = issue.path.join(".");
+  if (issue.code === "unrecognized_keys") return `unknown ${field || "preferences"} setting: ${issue.keys[0]}`;
+  if (field === "review" || field === "display") return `${field} must be an object`;
+  if (field.startsWith("review.")) return `${field} must be a non-negative integer`;
+  if (field === "display.resultDetail") return `display.resultDetail must be one of: ${resultDetailLevels.join(", ")}`;
+  if (field === "display.showTaxonomy") return "display.showTaxonomy must be a boolean";
+  if (field === "$schema") return "$schema must be a string";
+  if (!field) return "preferences must be an object";
+  return `${field} is invalid`;
 }
 
 async function writePreferencesSchema(path: string): Promise<void> {
@@ -92,37 +114,4 @@ async function writePreferencesSchema(path: string): Promise<void> {
 
 function schemaPathFor(path: string): string {
   return join(dirname(path), "preferences.schema.json");
-}
-
-function record(value: unknown, name: string): Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`${name} must be an object`);
-  return value as Record<string, unknown>;
-}
-
-function knownKeys(value: Record<string, unknown>, allowed: readonly string[], name: string): void {
-  const unknown = Object.keys(value).find((key) => !allowed.includes(key));
-  if (unknown) throw new Error(`unknown ${name} setting: ${unknown}`);
-}
-
-function nonNegativeInteger(value: unknown, name: string, fallback: number): number {
-  if (value === undefined) return fallback;
-  if (!Number.isInteger(value) || (value as number) < 0) throw new Error(`${name} must be a non-negative integer`);
-  return value as number;
-}
-
-function optionalBoolean(value: unknown, name: string): boolean | undefined {
-  if (value === undefined) return undefined;
-  if (typeof value !== "boolean") throw new Error(`${name} must be a boolean`);
-  return value;
-}
-
-function resultDetail(value: unknown, legacyTaxonomy: boolean | undefined): ResultDetail {
-  if (value === undefined) {
-    if (legacyTaxonomy !== undefined) return legacyTaxonomy ? "detailed" : "standard";
-    return defaultPreferences.display.resultDetail;
-  }
-  if (!resultDetailLevels.includes(value as ResultDetail)) {
-    throw new Error(`display.resultDetail must be one of: ${resultDetailLevels.join(", ")}`);
-  }
-  return value as ResultDetail;
 }
