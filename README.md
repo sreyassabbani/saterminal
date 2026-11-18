@@ -110,7 +110,7 @@ Questions containing HTML tables can be opened on Practice SAT with `o`; the res
 
 ## Development
 
-Enable the development shell once with `direnv allow` or prefix individual commands with `nix develop -c`. Install dependencies and build the current checkout:
+Enable the development shell once with `devenv allow` or prefix individual commands with `nix develop -c`. Install dependencies and build the current checkout:
 
 ```sh
 bun install
@@ -149,7 +149,7 @@ The Nix package does not use `dist/sat`. It independently compiles `result/bin/s
 Refresh the bundled bank for a future release with:
 
 ```sh
-nix develop -c bun run update-bank
+devenv shell -- bun run update-bank
 ```
 
 This is the only normal source workflow that contacts the upstream Practice SAT service. It downloads, normalizes, and writes `data/question-bank.json.zst`.
@@ -159,9 +159,9 @@ This is the only normal source workflow that contacts the upstream Practice SAT 
 Verifying once before publishing is enough.
 
 ```sh
-nix develop -c bun run typecheck
-nix develop -c bun test
-nix develop -c bun run build
+devenv shell -- bun run typecheck
+devenv shell -- bun test
+devenv shell -- bun run build
 ./dist/sat --help
 nix build
 ./result/bin/sat --version
@@ -171,7 +171,7 @@ nix run . -- --version
 When `bun.lock` changes, regenerate the committed Nix dependency expression before building:
 
 ```sh
-nix develop -c bun run nix:deps
+devenv shell -- bun run nix:deps
 ```
 
 ### Publishing

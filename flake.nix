@@ -31,14 +31,6 @@
           drv = saterminal;
           name = "sat";
         };
-
-        devShells.default = pkgs.mkShell {
-          packages = [
-            pkgs.bun
-            pkgs.bun2nix
-            pkgs.gh
-          ];
-        };
       }
     );
 }
