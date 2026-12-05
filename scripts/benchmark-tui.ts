@@ -1,6 +1,6 @@
 import { cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 
 type TimeMetrics = {
   realMs: number;
@@ -237,6 +237,19 @@ function prepareHome(testData: string, workspace: string, name: string): string 
   const home = join(workspace, name);
   mkdirSync(home);
   cpSync(testData, join(home, ".saterminal"), { recursive: true, preserveTimestamps: true });
+  // Seed the XDG layout too so the same fixtures work across the storage change.
+  for (const [directory, files] of [
+    [join(home, ".local", "share", "saterminal"), ["sat.db", "sat.db-wal", "sat.db-shm"]],
+    [join(home, ".config", "saterminal"), ["preferences.json", "preferences.schema.json"]],
+    [join(home, ".cache", "saterminal"), ["cache/question-bank.json"]],
+  ] as const) {
+    for (const file of files) {
+      const source = join(testData, file);
+      if (!statSync(source, { throwIfNoEntry: false })) continue;
+      mkdirSync(directory, { recursive: true });
+      cpSync(source, join(directory, basename(file)), { preserveTimestamps: true });
+    }
+  }
   return home;
 }
 
@@ -261,7 +274,12 @@ function metric(content: string, label: string): number {
 }
 
 function run(command: string[], options: { cwd: string }): { stdout: string; stderr: string } {
-  const result = Bun.spawnSync(command, { ...options, stdout: "pipe", stderr: "pipe" });
+  const result = Bun.spawnSync(command, {
+    ...options,
+    env: { ...Bun.env, XDG_DATA_HOME: "", XDG_CONFIG_HOME: "", XDG_CACHE_HOME: "" },
+    stdout: "pipe",
+    stderr: "pipe",
+  });
   const stdout = result.stdout.toString();
   const stderr = result.stderr.toString();
   if (result.exitCode !== 0) {

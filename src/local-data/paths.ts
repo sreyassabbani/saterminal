@@ -1,15 +1,17 @@
 import { homedir } from "node:os";
-import { join, sep } from "node:path";
+import { isAbsolute, join, sep } from "node:path";
 
-export function resolveDataDirectory(home = homedir()): string {
-  return join(home, ".saterminal");
+function resolveDirectory(base: string | undefined, fallback: string): string {
+  return join(base && isAbsolute(base) ? base : fallback, "saterminal");
 }
 
-export const dataDirectory = resolveDataDirectory();
+const home = homedir();
+export const dataDirectory = resolveDirectory(process.env.XDG_DATA_HOME, join(home, ".local", "share"));
+const configDirectory = resolveDirectory(process.env.XDG_CONFIG_HOME, join(home, ".config"));
+const cacheDirectory = resolveDirectory(process.env.XDG_CACHE_HOME, join(home, ".cache"));
 export const databasePath = join(dataDirectory, "sat.db");
-export const preferencesPath = join(dataDirectory, "preferences.json");
-export const preferencesSchemaPath = join(dataDirectory, "preferences.schema.json");
-export const questionBankCachePath = join(dataDirectory, "cache", "question-bank.json");
+export const preferencesPath = join(configDirectory, "preferences.json");
+export const questionBankCachePath = join(cacheDirectory, "question-bank.json");
 
 export function displayPath(path: string, home = homedir()): string {
   if (path === home) return "~";

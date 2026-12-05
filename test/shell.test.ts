@@ -16,7 +16,7 @@ async function runScenario(name: string): Promise<{ frames: ShellFrames; home: s
   directories.push(home);
   const child = Bun.spawn([process.execPath, "run", "test/shell-fixture.tsx", name], {
     cwd: new URL("..", import.meta.url).pathname,
-    env: { ...Bun.env, HOME: home },
+    env: { ...Bun.env, HOME: home, USERPROFILE: home, XDG_DATA_HOME: "", XDG_CONFIG_HOME: "", XDG_CACHE_HOME: "" },
     stdin: "ignore",
     stdout: "pipe",
     stderr: "pipe",
@@ -92,7 +92,7 @@ describe("study shell", () => {
     expect(frames.afterNext).toContain("Review queue complete.");
     expect(frames.afterNext).toContain("saterminal :: home");
 
-    const database = new Database(join(home, ".saterminal", "sat.db"), { readonly: true });
+    const database = new Database(join(home, ".local", "share", "saterminal", "sat.db"), { readonly: true });
     try {
       const row = database.query("select outcome from attempts where question_id = ?").get(frames.questionId!) as { outcome: string };
       expect(row.outcome).toBe("corrected");

@@ -7,11 +7,27 @@ const directories: string[] = [];
 afterEach(() => { while (directories.length) rmSync(directories.pop()!, { recursive: true, force: true }); });
 
 async function run(...args: string[]): Promise<{ code: number; stdout: string; stderr: string; home: string }> {
+  return runWithEnvironment({}, ...args);
+}
+
+async function runWithEnvironment(
+  env: Record<string, string>,
+  ...args: string[]
+): Promise<{ code: number; stdout: string; stderr: string; home: string }> {
   const home = mkdtempSync(join(tmpdir(), "saterminal-home-"));
   directories.push(home);
   const process = Bun.spawn([processExecPath(), "run", "src/cli/index.ts", ...args], {
     cwd: new URL("..", import.meta.url).pathname,
-    env: { ...Bun.env, HOME: home, NO_COLOR: "1" },
+    env: {
+      ...Bun.env,
+      ...env,
+      HOME: home,
+      USERPROFILE: home,
+      NO_COLOR: "1",
+      XDG_DATA_HOME: env.XDG_DATA_HOME ?? "",
+      XDG_CONFIG_HOME: env.XDG_CONFIG_HOME ?? "",
+      XDG_CACHE_HOME: env.XDG_CACHE_HOME ?? "",
+    },
     stdout: "pipe",
     stderr: "pipe",
   });
@@ -43,6 +59,7 @@ describe("cli", () => {
     expect(result.stdout).toContain("Which choice best states the main purpose of the text?");
     expect(result.stdout).toContain("Correct answer: A");
     expect(result.stdout).toContain("Explanation");
+    expect(await Bun.file(join(result.home, ".cache", "saterminal", "question-bank.json")).exists()).toBe(true);
   });
 
   test("shows an added question by ID", async () => {
@@ -65,7 +82,8 @@ describe("cli", () => {
 
   test("updates review and result-detail preferences through the nested config command", async () => {
     const result = await run("config", "set", "--minimum-days", "14", "--minimum-answers-after", "250", "--result-detail", "detailed");
-    const saved = await Bun.file(join(result.home, ".saterminal", "preferences.json")).json();
+    const directory = join(result.home, ".config", "saterminal");
+    const saved = await Bun.file(join(directory, "preferences.json")).json();
 
     expect(result.code).toBe(0);
     expect(result.stdout).toContain("14 days · 250 later answers");
@@ -75,7 +93,7 @@ describe("cli", () => {
       review: { minimumDays: 14, minimumAnswersAfter: 250 },
       display: { resultDetail: "detailed" },
     });
-    expect(await Bun.file(join(result.home, ".saterminal", "preferences.schema.json")).exists()).toBe(true);
+    expect(await Bun.file(join(directory, "preferences.schema.json")).exists()).toBe(true);
   });
 
   test("emits clean machine-readable reports", async () => {
@@ -83,6 +101,25 @@ describe("cli", () => {
     expect(result.code).toBe(0);
     expect(result.stderr).toBe("");
     expect(JSON.parse(result.stdout)).toMatchObject({ answered: 0, accuracy: 0, activity: { totalAnswers: 0 } });
+    expect(await Bun.file(join(result.home, ".local", "share", "saterminal", "sat.db")).exists()).toBe(true);
+  });
+
+  test("uses absolute XDG overrides and ignores relative ones", async () => {
+    const root = mkdtempSync(join(tmpdir(), "saterminal-xdg-"));
+    directories.push(root);
+    const env = {
+      XDG_DATA_HOME: join(root, "data"),
+      XDG_CONFIG_HOME: "relative",
+      XDG_CACHE_HOME: join(root, "cache"),
+    };
+    const stats = await runWithEnvironment(env, "stats", "--json");
+    const config = await runWithEnvironment(env, "config", "reset");
+    const show = await runWithEnvironment(env, "show", "03c9f327");
+
+    expect([stats.code, config.code, show.code]).toEqual([0, 0, 0]);
+    expect(await Bun.file(join(env.XDG_DATA_HOME, "saterminal", "sat.db")).exists()).toBe(true);
+    expect(await Bun.file(join(config.home, ".config", "saterminal", "preferences.json")).exists()).toBe(true);
+    expect(await Bun.file(join(env.XDG_CACHE_HOME, "saterminal", "question-bank.json")).exists()).toBe(true);
   });
 });
 

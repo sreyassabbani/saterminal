@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Database } from "bun:sqlite";
@@ -28,20 +28,17 @@ const question: Question = {
 };
 
 describe("database", () => {
-  test("creates local data and a non-destructive cache ignore", async () => {
+  test("initializes the database and preferences in their own directories", async () => {
     const directory = mkdtempSync(join(tmpdir(), "saterminal-setup-"));
     directories.push(directory);
 
-    await ensureLocalData(directory);
+    const database = join(directory, "data", "sat.db");
+    const preferences = join(directory, "config", "preferences.json");
+    await ensureLocalData(database, preferences);
 
-    expect(readFileSync(join(directory, ".ignore"), "utf8")).toBe("cache\n");
-    expect(Bun.file(join(directory, "sat.db")).size).toBeGreaterThan(0);
-    expect(Bun.file(join(directory, "preferences.json")).size).toBeGreaterThan(0);
-    expect(Bun.file(join(directory, "preferences.schema.json")).size).toBeGreaterThan(0);
-
-    writeFileSync(join(directory, ".ignore"), "custom\n");
-    await ensureLocalData(directory);
-    expect(readFileSync(join(directory, ".ignore"), "utf8")).toBe("custom\n");
+    expect(Bun.file(database).size).toBeGreaterThan(0);
+    expect(Bun.file(preferences).size).toBeGreaterThan(0);
+    expect(Bun.file(join(directory, "config", "preferences.schema.json")).size).toBeGreaterThan(0);
   });
 
   test("commits an answer event and latest attempt together", () => {

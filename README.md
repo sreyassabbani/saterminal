@@ -1,6 +1,6 @@
 # `saterminal`
 
-SAT practice that stays on your computer. The app ships with a compressed question bank (3K+ questions, ~2MB), works without an account or network connection, and records progress in a local SQLite database (stored in `~/.saterminal`).
+SAT practice that stays on your computer. The app ships with a compressed question bank (3K+ questions, ~2MB), works without an account or network connection, and records progress in a local SQLite database.
 
 If you ever need to study one question at a time, you shouldn't be downloading worksheets or navigating a clunky and ever-changing website. You also don't need to see question metadata while reading questions (somehow this is an issue on many SAT practice websites).
 
@@ -24,14 +24,15 @@ Now, you can run `sat` anywhere.
 
 ### Local data
 
-The first launch asks before creating `~/.saterminal`.
+The interactive app asks before setting up local storage. It uses these XDG directories:
 
-- `sat.db` contains some settings & user history.
-- `.ignore` keeps the generated cache out of supporting editor file pickers.
-- `preferences.json` & `preferences.schema.json` (you can manipulate these files via the TUI or CLI as well)
-- `cache/question-bank.json` is the local unzipped question bank.
+- `$XDG_DATA_HOME/saterminal` (default `~/.local/share/saterminal`) holds `sat.db`, which stores progress, answer history, and active focus.
+- `$XDG_CONFIG_HOME/saterminal` (default `~/.config/saterminal`) holds `preferences.json` and its schema. You can change preferences in the TUI or with `sat config`.
+- `$XDG_CACHE_HOME/saterminal` (default `~/.cache/saterminal`) holds the unpacked question bank. The app rebuilds it as needed.
 
-Deleting `~/.saterminal` resets local progress: no cloud account, sync service, server, or auth layer.
+Each XDG variable must be an absolute path. Unset, empty, and relative values use the default. Deleting the data directory resets progress and focus.
+
+When upgrading from 0.6.16 or earlier, close all running `sat` sessions before launching the new version. Copy `sat.db` and any `sat.db-wal` or `sat.db-shm` alongside it from `~/.saterminal` into the new data directory. Copy `preferences.json` and, if present, `preferences.schema.json` into the config directory. Keep the old directory as a backup until you've checked `sat stats` and `sat config`. The question bank is recreated from the bundled copy.
 
 ## Useful commands
 
