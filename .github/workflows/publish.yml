@@ -44,7 +44,7 @@ jobs:
 
   build-platforms:
     needs: verify
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner || 'ubuntu-latest' }}
     permissions:
       contents: read
     strategy:
@@ -52,11 +52,13 @@ jobs:
       matrix:
         include:
           - package: saterminal-darwin-arm64
+            runner: macos-latest
             target: bun-darwin-arm64
             os: darwin
             cpu: arm64
             binary: sat
           - package: saterminal-darwin-x64
+            runner: macos-15-intel
             target: bun-darwin-x64-baseline
             os: darwin
             cpu: x64
@@ -116,6 +118,15 @@ jobs:
             --outfile="packages/${{ matrix.package }}/bin/${{ matrix.binary }}" \
             src/cli/index.ts
           chmod 0755 "packages/${{ matrix.package }}/bin/${{ matrix.binary }}"
+
+      - name: Sign and verify macOS executable
+        if: matrix.os == 'darwin'
+        run: |
+          executable="packages/${{ matrix.package }}/bin/${{ matrix.binary }}"
+          codesign --force --sign - "$executable"
+          codesign --verify --strict "$executable"
+          package_version="$(node -p 'require("./package.json").version')"
+          test "$("$executable" --version)" = "$package_version"
 
       - name: Smoke-test Linux x64 packages
         if: matrix.package == 'saterminal-linux-x64'
