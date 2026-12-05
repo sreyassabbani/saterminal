@@ -16,7 +16,15 @@ async function runScenario(name: string): Promise<{ frames: ShellFrames; home: s
   directories.push(home);
   const child = Bun.spawn([process.execPath, "run", "test/shell-fixture.tsx", name], {
     cwd: new URL("..", import.meta.url).pathname,
-    env: { ...Bun.env, HOME: home, USERPROFILE: home, XDG_DATA_HOME: "", XDG_CONFIG_HOME: "", XDG_CACHE_HOME: "" },
+    env: {
+      ...Bun.env,
+      HOME: home,
+      USERPROFILE: home,
+      BUN_RUNTIME_TRANSPILER_CACHE_PATH: "0",
+      XDG_DATA_HOME: "",
+      XDG_CONFIG_HOME: "",
+      XDG_CACHE_HOME: "",
+    },
     stdin: "ignore",
     stdout: "pipe",
     stderr: "pipe",

@@ -24,6 +24,7 @@ async function runWithEnvironment(
       HOME: home,
       USERPROFILE: home,
       NO_COLOR: "1",
+      BUN_RUNTIME_TRANSPILER_CACHE_PATH: "0",
       XDG_DATA_HOME: env.XDG_DATA_HOME ?? "",
       XDG_CONFIG_HOME: env.XDG_CONFIG_HOME ?? "",
       XDG_CACHE_HOME: env.XDG_CACHE_HOME ?? "",
