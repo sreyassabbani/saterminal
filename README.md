@@ -32,8 +32,6 @@ The interactive app asks before setting up local storage. It uses these XDG dire
 
 Each XDG variable must be an absolute path. Unset, empty, and relative values use the default. Deleting the data directory resets progress and focus.
 
-When upgrading from 0.6.16 or earlier, close all running `sat` sessions before launching the new version. Copy `sat.db` and any `sat.db-wal` or `sat.db-shm` alongside it from `~/.saterminal` into the new data directory. Copy `preferences.json` and, if present, `preferences.schema.json` into the config directory. Keep the old directory as a backup until you've checked `sat stats` and `sat config`. The question bank is recreated from the bundled copy.
-
 ## Useful commands
 
 Running `sat` opens the interactive study home. Reports use the richer terminal layout by default; no `-p` flag is necessary.
